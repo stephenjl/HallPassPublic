@@ -1,0 +1,871 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HallPass USB Connect</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2064%2064%27%3E%3Crect%20width=%2764%27%20height=%2764%27%20rx=%2714%27%20fill=%27%2317365d%27/%3E%3Crect%20x=%2717%27%20y=%279%27%20width=%2730%27%20height=%2746%27%20rx=%276%27%20fill=%27%23fff%27/%3E%3Crect%20x=%2727%27%20y=%2713%27%20width=%2710%27%20height=%275%27%20rx=%272.5%27%20fill=%27%2317365d%27/%3E%3Cpath%20d=%27M24%2030h16M24%2037h16M24%2044h10%27%20stroke=%27%232459d3%27%20stroke-width=%273.5%27%20stroke-linecap=%27round%27%20fill=%27none%27/%3E%3Ccircle%20cx=%2748%27%20cy=%2748%27%20r=%279%27%20fill=%27%2322c55e%27%20stroke=%27%2317365d%27%20stroke-width=%273%27/%3E%3C/svg%3E">
+<style>
+:root{--navy:#17365d;--sub:#dce7f4;--head:#17365d;--bg:#f2f4f7;--card:#fff;--ink:#24364b;--mute:#566579;--line:#d7dee8;--accent:#2459d3;--ok:#2e7d32;--okbg:#e6f3e7;--warn:#c62828;--warnbg:#fdecea;--amber:#9a6200;--amberbg:#fff4de;--log:#0f1620;--logink:#9fe3b4}
+@media (prefers-color-scheme:dark){:root{--head:#e8edf3;--bg:#10151c;--card:#18202a;--ink:#e8edf3;--mute:#93a0b1;--line:#2a3441;--accent:#6b9bff;--ok:#5fd18a;--okbg:#17301f;--warn:#ff8a80;--warnbg:#3a1d1d;--amber:#f2c26b;--amberbg:#3a2e14;--log:#0a0e13;--logink:#9fe3b4}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Arial,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 20px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:-24px 0 18px;padding:22px 0 14px;background:var(--navy);color:#fff;box-shadow:0 0 0 100vmax var(--navy);clip-path:inset(0 -100vmax)}
+h1{font-size:22px;margin:0;color:#fff}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;flex:none}
+.sub{color:var(--mute);font-size:13px}
+header .sub{color:var(--sub)}
+.seg{display:inline-flex;align-items:stretch;gap:2px}
+.seg>*{height:38px;margin:0;border-radius:0}
+.seg .pill{padding:0 16px;border-radius:0}
+.seg button{padding:0 20px}
+#fvReload{border-radius:999px 0 0 999px}
+#fvReload[hidden]+#pill{border-radius:999px 0 0 999px}
+#btnDisconnect{border-radius:0 999px 999px 0}
+#btnConnect{border-radius:999px}
+.seg button{display:inline-flex;align-items:center;justify-content:center}
+#btnConnect .dot{width:9px;height:9px;border-radius:50%;background:#8a97a8;margin-right:8px}
+header button.primary{background:#fff;color:var(--navy);border-color:#fff;font-weight:700}
+header button.primary:hover:not(:disabled){background:var(--sub)}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--line);color:var(--mute);font-weight:600;font-size:13px}
+.pill .dot{width:9px;height:9px;border-radius:50%;background:currentColor}
+.pill.ok{background:var(--okbg);color:var(--ok)}
+.pill.wait{background:var(--amberbg);color:var(--amber)}
+button{font:inherit;color:var(--ink);border:1px solid var(--line);background:var(--card);padding:8px 14px;border-radius:8px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:16px;overflow:hidden}
+.card h2{font-size:16px;color:var(--head);margin:0;padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.card h2 small{color:var(--mute);font-weight:400;font-size:13px}
+.log{font:12px ui-monospace,Menlo,monospace;background:var(--log);color:var(--logink);padding:12px 16px;line-height:1.6;max-height:190px;overflow:auto}
+.log .warn{color:#ffb4ab}.log .dev{color:#8fa3b8}
+.help{padding:16px;line-height:1.6}
+.hint{color:var(--mute);font-size:13px}
+#fvStatus{max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fvStatus:empty{display:none}
+.spinner{flex:none;width:20px;height:20px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:hpspin .75s linear infinite}
+@keyframes hpspin{to{transform:rotate(360deg)}}
+@keyframes hppulse{0%,100%{opacity:.35}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.spinner{animation:hppulse 1.6s ease-in-out infinite;border-color:var(--accent)}}
+.on .wrap{max-width:none;padding:0}.on header{display:none}.on #fullView .card{border:0;border-radius:0;box-shadow:none;margin:0}.on #frame{height:100vh;min-height:400px}.on #msgsCard{display:none}
+#frame{display:block;width:100%;height:78vh;min-height:560px;border:0;background:#fff}
+.help ol{margin:8px 0 0 20px;padding:0}
+.banner{padding:12px 16px;border-radius:10px;margin-bottom:16px;background:var(--amberbg);color:var(--amber);font-size:14px}
+.steps{list-style:none;margin:0;padding:6px 16px 12px}
+.steps li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.steps li:last-child{border-bottom:0}
+.si{flex:none;width:22px;height:22px;margin-top:1px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;line-height:1;border:2px solid var(--line);color:#fff}
+.stt{font-weight:600}
+.std{color:var(--mute);font-size:13px;margin-top:2px;overflow-wrap:anywhere}
+.st-pending{opacity:.55}
+.st-active .si{border-color:var(--accent);border-top-color:transparent;animation:hpspin .75s linear infinite}
+.st-ok .si{background:var(--ok);border-color:var(--ok)}
+.st-fail .si{background:var(--warn);border-color:var(--warn)}
+.st-fail .std{color:var(--warn)}
+.st-warn .si{background:var(--amber);border-color:var(--amber)}
+.st-warn .std{color:var(--amber)}
+@media (prefers-reduced-motion:reduce){.st-active .si{animation:hppulse 1.6s ease-in-out infinite;border-top-color:var(--accent)}}
+.cnbtn{font:600 12px/1 Arial,sans-serif;padding:7px 11px;border-radius:7px}
+.cn-sum{display:flex;gap:12px;align-items:flex-start;padding:12px 16px 6px}
+.cn-label{display:flex;justify-content:space-between;gap:10px;padding:6px 16px 4px;font-size:12px;color:var(--mute)}
+.console{margin:0 16px 14px;padding:10px 12px;background:#0b1220;color:#cbd5e1;border-radius:8px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;height:176px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+.console .tx{color:#7dd3fc}.console .hp{color:#86efac}.console .bad{color:#fcd34d}
+.steps{border-top:1px solid var(--line);margin-top:6px}
+.cn-bar{display:flex;align-items:center;gap:10px;padding:8px 12px 8px 8px}
+.cn-tog{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:none;border:0;color:var(--ink);font:inherit;text-align:left;padding:6px 8px;cursor:pointer}
+.cn-name{font-weight:700;font-size:14px;white-space:nowrap}
+.cn-chev{display:inline-block;transition:transform .15s;color:var(--mute)}
+.cn-tog[aria-expanded=true] .cn-chev{transform:rotate(90deg)}
+.cn-bar .cn-sum{padding:0;min-width:0;align-items:center;gap:8px;font-size:13px}
+.cn-bar .stt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.ver{position:fixed;top:6px;right:12px;font-size:11px;letter-spacing:.3px;color:var(--sub);opacity:.85;pointer-events:none}
+.cn-detail{padding:2px 16px 4px;white-space:pre-line}
+.on #stepsCard{display:none}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="brand">
+<svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#17365d"/><rect x="17" y="9" width="30" height="46" rx="6" fill="#fff"/><rect x="27" y="13" width="10" height="5" rx="2.5" fill="#17365d"/><path d="M24 30h16M24 37h16M24 44h10" stroke="#2459d3" stroke-width="3.5" stroke-linecap="round" fill="none"/><circle cx="48" cy="48" r="9" fill="#22c55e" stroke="#fff" stroke-width="3"/></svg>
+<div>
+<h1>HallPass USB Connect</h1>
+<div class="ver">USB Connect v2026-12-11 r1</div>
+<div class="sub" id="subtitle">Plug in your HallPass, then connect. No school Wi-Fi needed.</div>
+</div>
+</div>
+<div style="display:flex;gap:10px;align-items:center">
+<span class="hint" id="fvStatus" role="status"></span>
+<span class="spinner" id="spin" role="progressbar" aria-label="Loading" hidden></span>
+<span class="seg">
+<button type="button" id="fvReload" hidden>Reload</button>
+<span class="pill" id="pill"><span class="dot"></span><span id="pilltext">Not connected</span></span>
+<button class="primary" id="btnConnect"><span class="dot"></span>Connect device</button>
+<button id="btnDisconnect" hidden>Disconnect</button>
+</span>
+</div>
+</header>
+<div class="banner" id="unsupported" hidden>
+This browser can't talk to USB devices. Open this page in <b>Google Chrome</b> or <b>Microsoft Edge</b> on your computer.
+</div>
+<div class="card" id="helpCard">
+<h2>How to connect</h2>
+<div class="help">
+<ol>
+<li>Plug the HallPass into this computer with its USB cable.</li>
+<li>Close the Arduino Serial Monitor if it is open (only one program can use the cable).</li>
+<li>Click <b>Connect device</b> and pick the HallPass from the list (on an ESP32-S3 board it is usually listed as <b>usbmodem</b> or <b>USB JTAG/serial</b>; older boards show <b>usbserial</b>, <b>SLAB</b> or <b>wchusbserial</b>).</li>
+</ol>
+<div class="sub" style="margin-top:10px">The HallPass may restart when you connect. Give it a few seconds.</div>
+</div>
+</div>
+<div class="card" id="stepsCard" hidden>
+<div class="cn-bar"><button type="button" class="cn-tog" id="cnToggle" aria-expanded="false" aria-controls="cnBody"><span class="cn-chev">&#9656;</span><span class="cn-name">Serial monitor</span><span class="cn-sum st-active" id="cnSum" aria-live="polite"><span class="si"></span><span class="stt" id="cnTitle"></span></span></button><button type="button" class="cnbtn" id="cnCopy">Copy log</button></div>
+<div id="cnBody" hidden>
+<div class="cn-detail std" id="cnSub"></div>
+<ol class="steps" id="steps" hidden></ol>
+<div class="cn-label"><span id="cnStats"></span></div>
+<pre class="console" id="cnLog" tabindex="0" aria-label="Serial monitor"></pre>
+</div>
+</div>
+<div id="live" hidden>
+<div id="fullView">
+<div class="card">
+<iframe id="frame" title="HallPass dashboard" sandbox="allow-scripts allow-modals allow-forms"></iframe>
+</div>
+</div>
+</div>
+<div class="card" id="msgsCard" hidden style="display:none">
+<h2>Messages</h2>
+<div class="log" id="msgs"></div>
+</div>
+</div>
+<script>
+(function(){
+'use strict';
+var BAUD = 115200;
+var port = null, reader = null, writer = null, readDone = null;
+var connected = false, gotStatus = false, busy = false;
+var pollTimer = null, helloTimer = null;
+var status = null;
+var enc = new TextEncoder();
+var pageShown = false, pageOk = false, renderTimer = null, blankTries = 0, netSeq = 0, netChain = Promise.resolve(), netCur = null, netBusy = false, curPath = '/';
+function $(id){ return document.getElementById(id); }
+function pad(n){ return (n < 10 ? '0' : '') + n; }
+function msg(text, cls){
+var box = $('msgs');
+var d = new Date();
+var row = document.createElement('div');
+if (cls) row.className = cls;
+row.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()) + '  ' + text;
+box.appendChild(row);
+while (box.childNodes.length > 200) box.removeChild(box.firstChild);
+box.scrollTop = box.scrollHeight;
+}
+var STEP_DEFS = [
+['port', 'Choose the HallPass USB port'],
+['open', 'Open the serial port'],
+['sig', 'Release the reset lines (DTR/RTS)'],
+['ask', 'Ask the HallPass for its status'],
+['wait', 'Wait for the HallPass to answer'],
+['page', 'Load the dashboard']
+];
+var stepState = {}, waitStart = 0, waitTimer = null, attempts = 0, heardText = 0, heardGarbled = 0, bootStage = '', lastBoardLine = '';
+var STEP_ICON = { pending: '', active: '', ok: '\u2713', fail: '\u2715', warn: '!' };
+var serialT0 = 0, rxBytes = 0, txBytes = 0, cnPlain = [];
+function cnStats(){ $('cnStats').textContent = 'received ' + rxBytes.toLocaleString() + ' bytes \u00b7 sent ' + txBytes.toLocaleString() + ' bytes'; }
+function logSerial(dir, text){
+var pre = $('cnLog'); if (!pre || $('stepsCard').hidden) return;
+var t = ((Date.now() - serialT0) / 1000).toFixed(1);
+var clean = String(text).replace(/[^\x20-\x7e\t]/g, '\u00b7');
+var nbad = (String(text).match(/[^\x09\x20-\x7e]/g) || []).length;
+var near = pre.scrollHeight - pre.scrollTop - pre.clientHeight < 40;
+var last = pre.lastChild;
+if (dir === 'rx' && /^@HP NX\t/.test(text)){
+if (last && last.getAttribute && last.getAttribute('data-nx')){
+var n = Number(last.getAttribute('data-nx')) + 1; last.setAttribute('data-nx', n);
+last.textContent = '[' + t + 's] \u2190 @HP NX \u2026 page data, ' + n + ' parts\n';
+cnPlain[cnPlain.length - 1] = last.textContent.replace(/\n$/, '');
+return;
+}
+var row = document.createElement('span'); row.className = 'hp'; row.setAttribute('data-nx', '1');
+row.textContent = '[' + t + 's] \u2190 @HP NX \u2026 page data, 1 parts\n'; pre.appendChild(row);
+cnPlain.push(row.textContent.replace(/\n$/, ''));
+} else {
+var shown = clean.length > 140 ? clean.slice(0, 48) + ' \u2026 (' + clean.length + ' chars)' : clean;
+var span = document.createElement('span');
+span.className = dir === 'tx' ? 'tx' : (nbad > 2 && nbad * 3 > String(text).length ? 'bad' : (String(text).indexOf('@HP ') === 0 ? 'hp' : ''));
+span.textContent = '[' + t + 's] ' + (dir === 'tx' ? '\u2192 ' : '\u2190 ') + shown + '\n';
+pre.appendChild(span); cnPlain.push(span.textContent.replace(/\n$/, ''));
+}
+while (pre.childNodes.length > 150) pre.removeChild(pre.firstChild);
+if (cnPlain.length > 600) cnPlain.splice(0, cnPlain.length - 600);
+if (near) pre.scrollTop = pre.scrollHeight;
+}
+function renderSummary(){
+var keys = STEP_DEFS.map(function(d){ return d[0]; });
+var pick = function(st){ for (var i = 0; i < keys.length; i++) if (stepState[keys[i]] === st) return keys[i]; return null; };
+var cur = pick('fail'), state = 'fail';
+if (!cur){ cur = pick('warn'); state = 'warn'; }
+if (!cur){ cur = pick('active'); state = 'active'; }
+var title, sub = '';
+if (cur){
+title = STEP_DEFS.filter(function(d){ return d[0] === cur; })[0][1];
+var li = $('st-' + cur); sub = li ? li.querySelector('.std').textContent : '';
+} else if (keys.every(function(k){ return stepState[k] === 'ok'; })){ title = 'Connected'; state = 'ok'; }
+else { cur = pick('pending'); state = 'active'; title = cur ? STEP_DEFS.filter(function(d){ return d[0] === cur; })[0][1] : 'Starting\u2026'; }
+var sum = $('cnSum'); sum.className = 'cn-sum st-' + state;
+sum.querySelector('.si').textContent = STEP_ICON[state] || '';
+$('cnTitle').textContent = (state === 'fail' ? 'Problem: ' : '') + title;
+$('cnSub').textContent = sub;
+}
+function cnReport(){
+var lines = ['HallPass USB connection log', 'Page: ' + (document.title || ''), 'Time: ' + new Date().toString(), 'Baud: ' + BAUD, 'Browser: ' + navigator.userAgent, '', 'Steps:'];
+STEP_DEFS.forEach(function(d){ var li = $('st-' + d[0]); lines.push('  [' + (stepState[d[0]] || 'pending') + '] ' + d[1] + (li && li.querySelector('.std').textContent ? ' - ' + li.querySelector('.std').textContent.replace(/\n/g, ' ') : '')); });
+lines.push('', 'Serial monitor (' + $('cnStats').textContent + '):'); return lines.concat(cnPlain).join('\n');
+}
+function cnOpen(show){
+$('cnBody').hidden = !show; $('cnToggle').setAttribute('aria-expanded', show ? 'true' : 'false');
+if (show) $('cnLog').scrollTop = $('cnLog').scrollHeight;
+}
+function stepsReset(){
+clearInterval(waitTimer); stepState = {}; attempts = 0; heardText = 0; heardGarbled = 0; bootStage = ''; lastBoardLine = '';
+var ol = $('steps'); ol.innerHTML = '';
+STEP_DEFS.forEach(function(d){
+var li = document.createElement('li'); li.id = 'st-' + d[0]; li.className = 'st-pending';
+li.innerHTML = '<span class="si"></span><div><div class="stt"></div><div class="std"></div></div>';
+li.querySelector('.stt').textContent = d[1];
+ol.appendChild(li); stepState[d[0]] = 'pending';
+});
+serialT0 = Date.now(); rxBytes = 0; txBytes = 0; cnPlain = []; $('cnLog').textContent = ''; cnStats();
+$('stepsCard').hidden = false; cnOpen(false);
+renderSummary();
+}
+function stepSet(key, state, detail){
+var li = $('st-' + key); if (!li) return;
+stepState[key] = state;
+li.className = 'st-' + state;
+li.querySelector('.si').textContent = STEP_ICON[state] || '';
+if (detail !== undefined) li.querySelector('.std').textContent = detail;
+renderSummary();
+}
+function stepsFailActive(why){
+STEP_DEFS.forEach(function(d){ if (stepState[d[0]] === 'active') stepSet(d[0], 'fail', why); });
+clearInterval(waitTimer);
+}
+function usbName(info){
+if (!info || !info.usbVendorId) return 'USB serial device';
+var v = info.usbVendorId, p = info.usbProductId;
+var chip = { 0x10c4: 'Silicon Labs CP210x', 0x1a86: 'WCH CH340/CH9102', 0x0403: 'FTDI', 0x303a: 'Espressif USB' }[v] || 'vendor ' + v.toString(16);
+return chip + ' (USB ' + ('0000' + v.toString(16)).slice(-4) + ':' + ('0000' + (p || 0).toString(16)).slice(-4) + ')';
+}
+function tickWait(){
+if (!connected || gotStatus){ clearInterval(waitTimer); return; }
+var secs = Math.round((Date.now() - waitStart) / 1000);
+var d = 'Waiting ' + secs + ' s \u00b7 status request ' + attempts + ' sent';
+var state = 'active';
+if (heardGarbled){
+d += '\nThe board is sending unreadable characters. It is probably running at a different baud rate than this page (' + BAUD + '). Upload the matching sketch, and set the Serial Monitor to ' + BAUD + ' if you use it.'; state = 'warn';
+} else if (bootStage){
+d += '\nThe HallPass is starting up: ' + bootStage + '. It restarts whenever the USB cable connects, and this can take up to 20 seconds. Please wait. There is no need to click Connect again.';
+if (secs >= 40) state = 'warn';
+} else if (heardText){
+d += '\nThe HallPass restarted when the cable connected and is still starting up (it can wait up to 15 seconds for school Wi-Fi). Please wait. Clicking Connect again restarts it again.';
+if (lastBoardLine) d += '\nBoard says: ' + lastBoardLine;
+if (secs >= 30){ state = 'warn'; d += '\nStill no answer. If it never answers, the sketch on the board may be an older one without USB dashboard commands: upload the latest sketch.'; }
+} else if (secs >= 6){
+d += '\nNothing heard from the board yet. Check that this is a data USB cable (not charge-only), the Serial Monitor is closed, and the HallPass has power.'; if (secs >= 12) state = 'warn';
+}
+stepSet('wait', state, d);
+$('steps').querySelector('#st-wait .std').style.whiteSpace = 'pre-line';
+}
+function setPill(kind, text){
+$('pill').className = 'pill' + (kind ? ' ' + kind : '');
+$('pilltext').textContent = text;
+}
+function deviceName(v){
+var w = (v || '').split(' ')[0];
+return w ? 'HallPass ' + w.charAt(0).toUpperCase() + w.slice(1) : 'HallPass';
+}
+function setUi(){
+$('btnConnect').hidden = connected;
+$('pill').hidden = !connected;
+$('btnDisconnect').hidden = !connected;
+$('btnDisconnect').textContent = gotStatus ? 'Disconnect' : 'Cancel';
+$('fvReload').hidden = !(connected && gotStatus);
+$('live').hidden = !(connected && pageOk);
+$('helpCard').hidden = connected && pageOk;
+document.body.className = (connected && gotStatus && pageShown && pageOk) ? 'on' : '';
+if (!connected) setFvStatus('');
+if (!connected){
+setPill('', 'Not connected');
+$('subtitle').textContent = 'Plug in your HallPass, then connect. No school Wi-Fi needed.';
+}
+}
+async function send(cmd){
+if (!writer) return;
+txBytes += cmd.length + 1; logSerial('tx', cmd); if (!$('stepsCard').hidden) cnStats();
+try { await writer.write(enc.encode(cmd + '\n')); }
+catch (e) { /* port closing; the read loop reports it */ }
+}
+async function connect(){
+if (!('serial' in navigator)){ $('unsupported').hidden = false; return; }
+stepsReset();
+stepSet('port', 'active', 'A window is asking you to pick a port. Choose the HallPass (on an ESP32-S3 board it usually shows as usbmodem or USB JTAG/serial; older boards show usbserial, SLAB or wchusbserial).');
+try {
+port = await navigator.serial.requestPort();
+} catch (e) {
+port = null;
+if (e && e.name === 'NotFoundError') stepSet('port', 'fail', 'No port was chosen. Plug in the HallPass and click Connect device to try again.');
+else stepSet('port', 'fail', 'Could not show the port list: ' + (e && e.message ? e.message : e));
+return;
+}
+var pinfo = {}; try { pinfo = port.getInfo(); } catch (e) {}
+stepSet('port', 'ok', 'Selected ' + usbName(pinfo));
+stepSet('open', 'active', 'Opening at ' + BAUD + ' baud, 8 data bits, no parity, 1 stop bit\u2026');
+try {
+await port.open({ baudRate: BAUD });
+} catch (e) {
+port = null;
+var why = e && e.message ? e.message : String(e);
+stepSet('open', 'fail', 'Could not open the port: ' + why + '\nClose the Arduino Serial Monitor (or any other program using the cable), unplug and replug the HallPass, then click Connect device.');
+$('steps').querySelector('#st-open .std').style.whiteSpace = 'pre-line';
+msg('Could not open the port: ' + why + ' (is the Arduino Serial Monitor still open?)', 'warn');
+return;
+}
+stepSet('open', 'ok', 'Port open at ' + BAUD + ' baud');
+stepSet('sig', 'active', 'Turning DTR and RTS off so the board is not reset\u2026');
+try { await port.setSignals({ dataTerminalReady: false, requestToSend: false }); stepSet('sig', 'ok', 'Reset lines released'); }
+catch (e) { stepSet('sig', 'warn', 'Not supported by this USB adapter. Continuing; the HallPass may restart.'); }
+writer = port.writable.getWriter();
+connected = true; gotStatus = false; busy = false; pageShown = false; pageOk = false; blankTries = 0; clearTimeout(renderTimer); $('frame').srcdoc = '';
+status = null;
+setPill('wait', 'Connecting\u2026');
+$('subtitle').textContent = 'Waiting for the HallPass to answer\u2026';
+msg('Port opened. Asking the HallPass for its status\u2026');
+setUi();
+readDone = readLoop();
+setPoll(1500);
+stepSet('ask', 'active', 'Sending HP STATUS\u2026');
+attempts = 1; send('HP STATUS');
+stepSet('ask', 'ok', 'Sent HP STATUS (repeats every 1.5 s until answered)');
+waitStart = Date.now(); stepSet('wait', 'active', 'Waiting 0 s \u00b7 status request 1 sent');
+clearInterval(waitTimer); waitTimer = setInterval(tickWait, 1000);
+setTimeout(function(){
+if (connected && !gotStatus) msg('No reply yet. Check that the Serial Monitor is closed, that the sketch with USB commands is uploaded, and that both use 115200 baud. The HallPass may still be starting up.', 'warn');
+}, 12000);
+}
+async function disconnect(){
+connected = false;
+try { if (reader) await reader.cancel(); } catch (e) {}
+if (readDone) await readDone;
+}
+async function readLoop(){
+var dec = new TextDecoder();
+var buf = '';
+try {
+while (port && port.readable && connected){
+reader = port.readable.getReader();
+try {
+while (true){
+var r = await reader.read();
+if (r.done) break;
+rxBytes += r.value.length; if (!$('stepsCard').hidden) cnStats();
+buf += dec.decode(r.value, { stream: true });
+var i;
+while ((i = buf.indexOf('\n')) >= 0){
+var line = buf.slice(0, i).replace(/\r$/, '');
+buf = buf.slice(i + 1);
+onLine(line);
+}
+if (buf.length > 4000) buf = '';
+}
+} finally { reader.releaseLock(); reader = null; }
+}
+} catch (e) {
+if (connected) msg('Connection lost: ' + (e && e.message ? e.message : e), 'warn');
+}
+var wasConnected = connected;
+if (!pageShown || !pageOk) stepsFailActive('The connection closed before this step finished.'); else $('stepsCard').hidden = true;
+clearTimeout(renderTimer);
+pageShown = false; pageOk = false;
+connected = false;
+clearInterval(pollTimer);
+try { if (writer) writer.releaseLock(); } catch (e) {}
+writer = null;
+try { if (port) await port.close(); } catch (e) {}
+port = null;
+busy = false; gotStatus = false;
+setUi();
+msg(wasConnected ? 'Disconnected.' : 'Disconnected (closed).');
+}
+setInterval(function(){ if (connected && gotStatus && !netBusy) send('HP STATUS'); }, 10000);
+function setPoll(ms){
+clearInterval(pollTimer);
+pollTimer = setInterval(function(){
+if (!connected || gotStatus) return;
+attempts++; send('HP STATUS');
+}, ms);
+}
+function onLine(line){
+logSerial('rx', line);
+if (line.indexOf('@HP ') !== 0){
+if (line.trim()){
+msg(line.replace(/[^\x20-\x7e]/g, '?'), 'dev');
+if (!gotStatus){
+var bad = (line.match(/[^\x09\x20-\x7e]/g) || []).length;
+if (bad > 2 && bad * 3 > line.length) heardGarbled++;
+else { heardText++; lastBoardLine = line.replace(/[^\x20-\x7e]/g, '?').slice(0, 90); }
+}
+}
+return;
+}
+var f = line.slice(4).split('\t');
+switch (f[0]){
+case 'S': onStatus(f); break;
+case 'BOOT':
+if (!gotStatus){ bootStage = (f[1] || 'starting').replace(/[^\x20-\x7e]/g, ''); msg('HallPass is starting: ' + bootStage); }
+break;
+case 'READY':
+if (!gotStatus){ msg('HallPass finished starting.'); attempts++; send('HP STATUS'); }
+break;
+case 'OFF':
+clearInterval(pollTimer);
+msg('Direct Access USB is turned off on this HallPass.', 'warn');
+if (!gotStatus){ clearInterval(waitTimer); stepSet('wait', 'fail', 'The HallPass answered, but Direct Access USB is turned off. Turn it on in Settings over Wi-Fi.'); setPill('wait', 'USB access is off'); $('btnDisconnect').textContent = 'Disconnect'; $('subtitle').textContent = 'Direct Access USB is turned off. Turn it on in Settings over Wi-Fi.'; }
+else setFvStatus('Failed: Direct Access USB was turned off on the HallPass.');
+if (netCur) netCur.done.rej(new Error('Direct Access USB is turned off on the HallPass.'));
+break;
+case 'NA': if (netCur && netCur.id === f[1] && netCur.ack){ var ack = netCur.ack; netCur.ack = null; netCur.arm(); ack.res(); } break;
+case 'NX':
+if (netCur && netCur.id === f[1]){
+netCur.parts.push(unb64(f[2] || '')); netCur.got += netCur.parts[netCur.parts.length - 1].length; netCur.arm();
+}
+break;
+case 'NEND':
+if (netCur && netCur.id === f[1]){
+try {
+if (f[2] !== '0' && netCur.got === 0) throw new Error(f[2] === '1' ? 'The HallPass could not reach its own web server.' : 'The HallPass timed out.');
+netCur.done.res(parseHttp(netCur.parts));
+} catch (err) { netCur.done.rej(err); }
+}
+break;
+case 'NE':
+if (netCur && (netCur.id === f[1] || f[1] === '?')){
+var ne = new Error(f[2] || 'The request failed.');
+if (netCur.ack) netCur.ack.rej(ne);
+netCur.done.rej(ne);
+}
+break;
+}
+}
+function onStatus(f){
+var prevUp = status ? status.uptime : -1;
+status = { ntp: f[1] === '1', clock: f[2] || '', uptime: Number(f[3]) || 0, wifi: f[4] === '1',
+sta: f[5] || '-', ap: f[6] || '-', students: Number(f[7]) || 0, out: Number(f[8]) || 0,
+overdue: Number(f[9]) || 900, fw: f[10] || '' };
+if (!gotStatus){
+gotStatus = true;
+setPill('ok', deviceName(status.fw));
+$('subtitle').textContent = 'Connected over USB' + (status.fw ? ' \u00b7 firmware ' + status.fw : ' \u00b7 no school Wi-Fi needed');
+setUi();
+msg('HallPass found. ' + status.students + ' students loaded.');
+clearInterval(waitTimer);
+stepSet('wait', 'ok', 'Answered after ' + Math.max(0, Math.round((Date.now() - waitStart) / 1000)) + ' s \u00b7 ' + status.students + ' students loaded \u00b7 school Wi-Fi ' + (status.wifi ? 'connected' : 'not connected') + (status.ntp ? ' \u00b7 clock set' : ' \u00b7 clock not set yet'));
+stepSet('page', 'active', 'Requesting the dashboard page from the HallPass\u2026');
+setUi();
+navigate('GET', '/');
+} else if (prevUp >= 0 && status.uptime + 2 < prevUp){
+msg('The HallPass restarted.', 'warn');
+}
+}
+function b64(bytes){
+var str = '';
+for (var i = 0; i < bytes.length; i += 0x8000) str += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+return btoa(str);
+}
+function unb64(str){
+var bin = atob(str), out = new Uint8Array(bin.length);
+for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+return out;
+}
+function concatBytes(parts){
+var total = 0; parts.forEach(function(p){ total += p.length; });
+var all = new Uint8Array(total), o = 0;
+parts.forEach(function(p){ all.set(p, o); o += p.length; });
+return all;
+}
+function dechunk(b){
+var out = [], i = 0, dec = new TextDecoder('latin1');
+while (i < b.length){
+var j = i;
+while (j < b.length - 1 && !(b[j] === 13 && b[j + 1] === 10)) j++;
+var size = parseInt(dec.decode(b.subarray(i, j)).split(';')[0], 16);
+if (isNaN(size) || size === 0) break;
+out.push(b.subarray(j + 2, j + 2 + size));
+i = j + 2 + size + 2;
+}
+return concatBytes(out);
+}
+function parseHttp(parts){
+var all = concatBytes(parts), end = -1;
+for (var i = 0; i < all.length - 3; i++){
+if (all[i] === 13 && all[i + 1] === 10 && all[i + 2] === 13 && all[i + 3] === 10){ end = i; break; }
+}
+if (end < 0) throw new Error('The HallPass sent an incomplete reply.');
+var head = new TextDecoder('latin1').decode(all.subarray(0, end)).split('\r\n');
+var m = /^HTTP\/\d\.\d (\d+)/.exec(head[0]);
+var headers = {};
+for (var k = 1; k < head.length; k++){
+var c = head[k].indexOf(':');
+if (c > 0) headers[head[k].slice(0, c).trim().toLowerCase()] = head[k].slice(c + 1).trim();
+}
+var body = all.subarray(end + 4);
+if (/chunked/i.test(headers['transfer-encoding'] || '')) body = dechunk(body);
+return { status: m ? Number(m[1]) : 0, headers: headers, body: body };
+}
+function setFvStatus(text){
+var progress = /^(Uploading|Saving)/.test(text);
+var working = progress || /^(Loading|Sending|Receiving)/.test(text);
+if (!pageShown && stepState.page === 'active' && working) stepSet('page', 'active', text);
+var shown = progress ? text : ((working || text.charAt(0) === '/') ? '' : text);
+if ($('fvStatus').textContent !== shown) $('fvStatus').textContent = shown;
+if ($('spin').hidden === working) $('spin').hidden = !working;
+pushUi();
+}
+function pushUi(){
+var w = $('frame').contentWindow;
+if (w) w.postMessage({ hpui: 1, loading: !$('spin').hidden, text: $('fvStatus').textContent }, '*');
+}
+function sendAck(req, line){
+return new Promise(function(res, rej){
+req.ack = { res: res, rej: rej };
+req.arm();
+send(line);
+});
+}
+async function netDo(method, path, body, ctype){
+if (!connected) throw new Error('Not connected to the HallPass.');
+var id = String(++netSeq), len = body ? body.length : 0;
+netBusy = true;
+var req = { id: id, parts: [], got: 0, ack: null, done: null, timer: null, waitMs: 25000 };
+netCur = req;
+var finished = new Promise(function(res, rej){ req.done = { res: res, rej: rej }; });
+finished.catch(function(){});
+req.arm = function(){
+clearTimeout(req.timer);
+req.timer = setTimeout(function(){
+var err = new Error(len > 0 && !req.ack
+? 'The HallPass did not answer within ' + Math.round(req.waitMs / 1000) + ' seconds after the upload. It may still be saving it: wait a moment, then check the Students list.'
+: 'The HallPass stopped answering.');
+if (req.ack) req.ack.rej(err);
+req.done.rej(err);
+}, req.waitMs);
+};
+req.arm();
+try {
+await sendAck(req, 'HP NET ' + id + '|' + method + '|' + path + '|' + len + '|' + (ctype || ''));
+var t0 = Date.now();
+for (var off = 0; off < len; off += 288){
+setFvStatus('Uploading ' + Math.round(off * 100 / len) + '% \u00b7 ' + Math.round((Date.now() - t0) / 1000) + ' s');
+await sendAck(req, 'HP NETB ' + b64(body.subarray(off, off + 288)));
+}
+if (len > 0){
+var sentSecs = Math.round((Date.now() - t0) / 1000), t1 = Date.now();
+msg('Upload sent: ' + len + ' bytes in ' + sentSecs + ' s. Waiting for the HallPass to save it\u2026');
+req.waitMs = 120000; req.arm();
+var tick = setInterval(function(){ setFvStatus('Saving on the HallPass \u00b7 ' + Math.round((Date.now() - t1) / 1000) + ' s'); }, 1000);
+setFvStatus('Saving on the HallPass \u00b7 0 s');
+try { var out = await finished; msg('The HallPass finished saving in ' + Math.round((Date.now() - t1) / 1000) + ' s.'); return out; }
+finally { clearInterval(tick); }
+}
+return await finished;
+} catch (e) {
+send('HP NETCANCEL');
+throw e;
+} finally {
+clearTimeout(req.timer); netCur = null; netBusy = false;
+}
+}
+function netRequest(method, path, body, ctype){
+var run = function(){ return netDo(method, path, body, ctype); };
+var p = netChain.then(run, run);
+netChain = p.catch(function(){});
+return p;
+}
+function toPath(loc, base){
+var u = new URL(loc, 'http://hallpass' + (base || '/'));
+return u.pathname + u.search;
+}
+function saveBytes(name, bytes, type){
+var blob = new Blob([bytes], { type: type || 'application/octet-stream' });
+var a = document.createElement('a');
+a.href = URL.createObjectURL(blob);
+a.download = name;
+document.body.appendChild(a);
+a.click();
+setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function shimMain(scrollY, refreshSecs){
+var pending = {}, seq = 0;
+function toParent(m){ m.hp = 1; parent.postMessage(m, '*'); }
+window.fetch = function(url, opts){
+opts = opts || {};
+return new Promise(function(resolve, reject){
+var id = ++seq;
+pending[id] = { resolve: resolve, reject: reject };
+var h = opts.headers || {};
+toParent({ t: 'fetch', id: id, url: String(url), method: String(opts.method || 'GET').toUpperCase(),
+body: typeof opts.body === 'string' ? opts.body : null, ctype: h['Content-Type'] || h['content-type'] || '' });
+});
+};
+window.addEventListener('message', function(e){
+var m = e.data;
+if (!m || !m.hpr) return;
+var p = pending[m.id];
+if (!p) return;
+delete pending[m.id];
+if (m.error) p.reject(new TypeError(m.error));
+else p.resolve(new Response((m.status === 204 || m.status === 304) ? null : m.body, { status: m.status, headers: { 'Content-Type': m.ctype || 'text/plain' } }));
+});
+document.addEventListener('click', function(e){
+if (e.defaultPrevented) return;
+var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+if (!a) return;
+var h = a.getAttribute('href');
+if (!h || h.charAt(0) === '#' || /^(javascript|mailto|tel):/i.test(h)) return;
+e.preventDefault();
+toParent({ t: 'nav', url: h });
+});
+document.addEventListener('submit', function(e){
+if (e.defaultPrevented) return;
+var f = e.target;
+e.preventDefault();
+var fd;
+try { fd = new FormData(f, e.submitter || undefined); } catch (x) { fd = new FormData(f); }
+var entries = [], pending = [];
+fd.forEach(function(v, k){
+if (v && typeof v === 'object' && typeof v.arrayBuffer === 'function'){
+var item = [k, null]; entries.push(item);
+pending.push(v.arrayBuffer().then(function(buf){ item[1] = { hpfile: 1, name: v.name, type: v.type || 'application/octet-stream', buf: buf }; }));
+} else entries.push([k, v]);
+});
+var meta = { t: 'form', action: f.getAttribute('action') || '', method: String(f.getAttribute('method') || 'get').toUpperCase(),
+enctype: String(f.getAttribute('enctype') || '').toLowerCase() };
+if (pending.length) toParent({ t: 'formwait', n: pending.length });
+Promise.all(pending).then(function(){ meta.entries = entries; toParent(meta); },
+function(err){ toParent({ t: 'formerr', text: String((err && err.message) || err) }); });
+});
+var ui = {};
+function installBar(){
+var blank = !((document.body && document.body.innerText || '').replace(/\s+/g, '').length);
+var st = document.createElement('style');
+st.textContent = '#hpusb{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-left:auto}'
++ '#hpusb .seg{display:inline-flex;align-items:stretch;border:1px solid rgba(255,255,255,.38);border-radius:999px;overflow:hidden;background:rgba(255,255,255,.08)}'
++ '#hpusb .seg button{font:600 13px Arial,sans-serif;color:#fff;background:none;border:0;border-radius:0;padding:8px 15px;margin:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}'
++ '#hpusb .seg button+button{border-left:1px solid rgba(255,255,255,.25)}#hpusb .seg button:hover{background:rgba(255,255,255,.18)}#hpusb .seg button:focus-visible{outline:2px solid #fff;outline-offset:-3px}'
++ '#hpusb .ic{font-size:17px;line-height:1}#hpusb .conn{min-width:176px}#hpusb .dot{width:9px;height:9px;border-radius:50%;background:#4ade80;flex:none;animation:hpglow 2.2s ease-out infinite}'
++ '#hpusb .conn .off{display:none}#hpusb .conn:hover .on,#hpusb .conn:focus-visible .on{display:none}#hpusb .conn:hover .off,#hpusb .conn:focus-visible .off{display:inline}#hpusb .conn:hover .dot,#hpusb .conn:focus-visible .dot{background:#fca5a5;animation:none}'
++ '#hpusb .spin:not([hidden])+.ic{display:none}'
++ '#hpusb .msg{font:13px Arial,sans-serif;color:#ffd7d2;max-width:300px}#hpusb .msg:empty{display:none}#hpusb .msg.prog{color:#dce7f4}'
++ '#hpusb .spin{width:15px;height:15px;border-radius:50%;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;animation:hpspin .75s linear infinite;flex:none}@keyframes hpspin{to{transform:rotate(360deg)}}@keyframes hppulse{0%,100%{opacity:.35}50%{opacity:1}}@keyframes hpglow{0%{box-shadow:0 0 0 0 rgba(74,222,128,.55)}70%,100%{box-shadow:0 0 0 7px rgba(74,222,128,0)}}'
++ '@media (prefers-reduced-motion:reduce){#hpusb .spin{animation:hppulse 1.6s ease-in-out infinite;border-color:#fff}#hpusb .dot{animation:none}}'
++ '#hpusb[hidden]{display:none}#hpusb .spin[hidden],#hpusb .msg[hidden]{display:none}'
++ '.header.hpflex{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.hpfloat{position:fixed;top:10px;right:10px;z-index:99;background:#17365d;padding:8px 12px;border-radius:10px;box-shadow:0 2px 8px #0003}';
+document.head.appendChild(st);
+var bar = document.createElement('div');
+bar.id = 'hpusb';
+bar.innerHTML = '<span class="msg" role="status"></span><div class="seg">'
++ '<button type="button" data-a="reload" title="Reload this page"><span class="spin" role="progressbar" aria-label="Loading" hidden></span><span class="ic" aria-hidden="true">&#8635;</span>Reload</button>'
++ '<button type="button" class="conn" data-a="disconnect" title="Click to disconnect" aria-label="Connected via USB. Click to disconnect."><span class="dot"></span><span class="on">Connected via USB</span><span class="off">Disconnect</span></button></div>';
+var hd = document.querySelector('.header');
+if (hd){
+var left = document.createElement('div');
+while (hd.firstChild) left.appendChild(hd.firstChild);
+hd.appendChild(left);
+hd.className += ' hpflex';
+hd.appendChild(bar);
+} else {
+bar.className = 'hpfloat';
+document.body.appendChild(bar);
+}
+ui.spin = bar.querySelector('.spin'); ui.msg = bar.querySelector('.msg');
+bar.addEventListener('click', function(e){
+var b = e.target.closest ? e.target.closest('button[data-a]') : null;
+if (b) toParent({ t: 'ui', a: b.getAttribute('data-a') });
+});
+toParent({ t: 'ui', a: 'ready', blank: blank });
+}
+window.addEventListener('message', function(e){
+var m = e.data;
+if (!m || !m.hpui || !ui.spin) return;
+ui.spin.hidden = !m.loading;
+ui.msg.textContent = m.text || '';
+ui.msg.className = 'msg' + (m.loading ? ' prog' : '');
+});
+document.addEventListener('DOMContentLoaded', function(){ installBar(); if (scrollY) window.scrollTo(0, scrollY); });
+if (refreshSecs > 0) setTimeout(function(){ toParent({ t: 'reload', scroll: window.scrollY }); }, refreshSecs * 1000);
+}
+function renderPage(html, scroll){
+var refresh = 0;
+html = html.replace(/<meta[^>]*http-equiv=["']?refresh["']?[^>]*>/ig, function(tag){
+var m = /content=["']?\s*(\d+)/i.exec(tag);
+if (m) refresh = Number(m[1]);
+return '';
+});
+var shim = '<script>(' + shimMain.toString() + ')(' + (Number(scroll) || 0) + ',' + refresh + ');<\/script>';
+if (/<head[^>]*>/i.test(html)) html = html.replace(/<head[^>]*>/i, function(t){ return t + shim; });
+else html = shim + html;
+$('frame').srcdoc = html;
+pageShown = true;
+if (!pageOk){
+stepSet('page', 'active', 'Page received. Drawing it\u2026');
+clearTimeout(renderTimer);
+renderTimer = setTimeout(function(){
+if (connected && !pageOk){
+stepSet('page', 'fail', 'The page did not appear. Click Reload (top right) to try again.');
+msg('The dashboard page did not appear.', 'warn');
+}
+}, 6000);
+}
+setUi();
+}
+function onPageReady(blank){
+if (blank){
+msg('The HallPass sent an empty page.', 'warn');
+if (blankTries < 2){ blankTries++; msg('Asking for it again (' + blankTries + '/2)\u2026'); navigate('GET', curPath); }
+else if (!pageOk){ clearTimeout(renderTimer); stepSet('page', 'fail', 'The HallPass sent an empty page. Click Reload (top right) to try again.'); setUi(); }
+else setFvStatus('Failed: the HallPass sent an empty page. Click Reload.');
+return;
+}
+blankTries = 0;
+if (!pageOk){ pageOk = true; clearTimeout(renderTimer); stepSet('page', 'ok', 'Dashboard loaded'); setUi(); }
+}
+function isCompleteHtml(t){ return !/<html[\s>]/i.test(t) || /<\/html>\s*$/i.test(t); }
+function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+async function navigate(method, path, body, ctype, opts){
+setFvStatus('Loading ' + path + '\u2026');
+try {
+var hops = 0, res;
+while (true){
+res = await netRequest(method, path, body, ctype);
+if ([301, 302, 303, 307, 308].indexOf(res.status) >= 0 && res.headers['location'] && hops < 5){
+path = toPath(res.headers['location'], path);
+if (res.status !== 307 && res.status !== 308){ method = 'GET'; body = null; ctype = ''; }
+hops++;
+continue;
+}
+break;
+}
+var type = (res.headers['content-type'] || '').toLowerCase();
+var disp = res.headers['content-disposition'] || '';
+if (/attachment/i.test(disp) || (type && type.indexOf('text/html') < 0)){
+var fm = /filename="?([^";]+)"?/i.exec(disp);
+var name = fm ? fm[1] : (path.split('?')[0].split('/').pop() || 'download');
+saveBytes(name, res.body, type);
+setFvStatus('Saved ' + name + '.');
+msg('Saved ' + name + ' (' + res.body.length.toLocaleString() + ' bytes).');
+return;
+}
+var pageText = new TextDecoder().decode(res.body);
+if (!isCompleteHtml(pageText)){
+var tries = (opts && opts._try) || 0;
+if (method === 'GET' && tries < 2){
+msg('The HallPass sent an incomplete page. Trying again (' + (tries + 1) + '/2)\u2026', 'warn');
+await sleep(700);
+return navigate(method, path, body, ctype, { scroll: opts && opts.scroll, _try: tries + 1 });
+}
+throw new Error('the HallPass sent an incomplete page');
+}
+curPath = path;
+renderPage(pageText, opts && opts.scroll);
+setFvStatus(path);
+} catch (e) {
+if (!pageShown && stepState.page === 'active') stepSet('page', 'fail', 'The dashboard page did not load: ' + e.message + '. Click Reload in the top bar to try again.');
+setFvStatus('Failed: ' + e.message);
+msg('Dashboard request failed: ' + e.message, 'warn');
+}
+}
+async function proxyFetch(m){
+var reply = { hpr: 1, id: m.id };
+try {
+var body = (m.body !== null && m.body !== undefined) ? enc.encode(m.body) : null;
+var res = await netRequest(m.method || 'GET', toPath(m.url, curPath), body, m.ctype || (body ? 'application/x-www-form-urlencoded' : ''));
+reply.status = res.status;
+reply.ctype = res.headers['content-type'] || 'text/plain';
+reply.body = new TextDecoder().decode(res.body);
+} catch (err) { reply.error = err.message; }
+var w = $('frame').contentWindow;
+if (w) w.postMessage(reply, '*');
+}
+async function submitForm(m){
+var action = toPath(m.action || curPath, curPath);
+var entries = m.entries || [];
+entries = entries.map(function(en){
+var v = en[1];
+if (v && v.hpfile) return [en[0], new File([v.buf], v.name, { type: v.type })];
+return en;
+});
+var isFile = function(v){ return v && typeof v === 'object' && 'name' in v; };
+var strEntries = entries.map(function(en){ return [en[0], isFile(en[1]) ? en[1].name : String(en[1])]; });
+if (m.method !== 'POST'){
+var u = new URL(action, 'http://hallpass');
+u.search = new URLSearchParams(strEntries).toString();
+return navigate('GET', u.pathname + u.search);
+}
+var bytes, ctype;
+if (m.enctype === 'multipart/form-data' || entries.some(function(en){ return isFile(en[1]); })){
+var fd = new FormData();
+entries.forEach(function(en){ fd.append(en[0], en[1]); });
+var r = new Response(fd);
+ctype = r.headers.get('Content-Type');
+bytes = new Uint8Array(await r.arrayBuffer());
+} else {
+ctype = 'application/x-www-form-urlencoded';
+bytes = enc.encode(new URLSearchParams(strEntries).toString());
+}
+if (bytes.length > 49152){
+setFvStatus('That is too large to send over USB (' + Math.round(bytes.length / 1024) + ' KB, limit 48 KB). Use the Wi-Fi dashboard for it.');
+msg('Upload too large for the USB cable (limit 48 KB).', 'warn');
+return;
+}
+return navigate('POST', action, bytes, ctype);
+}
+window.addEventListener('message', function(e){
+if (e.source !== $('frame').contentWindow) return;
+var m = e.data;
+if (!m || m.hp !== 1) return;
+if (m.t === 'nav') navigate('GET', toPath(m.url, curPath));
+else if (m.t === 'reload') navigate('GET', curPath, null, '', { scroll: m.scroll });
+else if (m.t === 'formwait') { setFvStatus('Preparing upload\u2026'); }
+else if (m.t === 'formerr') { setFvStatus('Failed: could not read the file (' + m.text + ').'); msg('Could not read the chosen file: ' + m.text, 'warn'); }
+else if (m.t === 'form') submitForm(m).catch(function(err){ setFvStatus('Failed: ' + err.message); msg('Upload failed before sending: ' + err.message, 'warn'); });
+else if (m.t === 'fetch') proxyFetch(m);
+else if (m.t === 'ui'){
+if (m.a === 'reload') navigate('GET', curPath);
+else if (m.a === 'disconnect') disconnect();
+else if (m.a === 'ready'){ pushUi(); onPageReady(!!m.blank); }
+}
+});
+$('btnConnect').addEventListener('click', connect);
+$('cnToggle').addEventListener('click', function(){ cnOpen($('cnBody').hidden); });
+$('cnCopy').addEventListener('click', function(){
+var txt = cnReport(), b = $('cnCopy');
+var done = function(ok){ b.textContent = ok ? 'Copied' : 'Copy failed'; setTimeout(function(){ b.textContent = 'Copy log'; }, 1600); };
+if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function(){ done(true); }, function(){ done(false); });
+else { var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); done(ok); }
+});
+$('fvReload').addEventListener('click', function(){ navigate('GET', curPath); });
+$('btnDisconnect').addEventListener('click', disconnect);
+if (!('serial' in navigator)){ $('unsupported').hidden = false; $('btnConnect').disabled = true; }
+if (navigator.serial) navigator.serial.addEventListener('disconnect', function(){ if (connected) msg('USB cable unplugged.', 'warn'); });
+setUi();
+msg('Ready. Click Connect.');
+})();
+</script>
+</body>
+</html>

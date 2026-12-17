@@ -7,9 +7,18 @@ The source code lives in the main HallPass repository: https://github.com/stephe
 |---|---|
 | `mini/` | HallPass Mini firmware (`HallPass_Mini_<date>_r<n>.ino.bin`) |
 | `touch/` | HallPass Touch firmware (`HallPass_Touch_<date>_r<n>.ino.bin`) |
+| `index.html` | The USB Connect web page (with `sw.js`, `manifest.webmanifest` and `icons/` so it can be installed as an app) |
 | `latest.json` | The newest version of each, with file size and SHA-256 checksum |
 
 These files are untested on hardware unless a release note says otherwise. Use them at your own risk.
+
+## USB Connect
+
+**HallPass USB Connect** is a web page that talks to a HallPass over its USB cable. It needs no school Wi-Fi. Use Chrome or Edge on a computer.
+
+Open it here once GitHub Pages is switched on for this repository: https://stephenjl.github.io/HallPassPublic/
+
+It runs entirely in your browser and sends nothing anywhere. You can also install it as an app from the browser's address bar.
 
 ## Install an update over Wi-Fi
 
