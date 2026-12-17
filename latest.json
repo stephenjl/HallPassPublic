@@ -7,5 +7,13 @@
     "file": "mini/HallPass_Mini_2026-12-16_r2.bin",
     "size": 1342432,
     "sha256": "2f83b1c280093e127c392bf569e30fbc99e9f3b453514e1160de0b77ef93aa6a"
+  },
+  "touch": {
+    "label": "Touch v2026-12-16 r2",
+    "date": "2026-12-16",
+    "revision": 2,
+    "file": "touch/HallPass_Touch_2026-12-16_r2.bin",
+    "size": 1402112,
+    "sha256": "f36ad51c5bd30fdaed20f6b13532318408f3f2d3ce9dac33c767e2a316a20816"
   }
 }
