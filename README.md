@@ -1,48 +1,44 @@
 # HallPass Public
 
-Ready-to-install firmware for **HallPass Mini** and **HallPass Touch**, the classroom sign-out devices.
-The source code lives in the main HallPass repository: https://github.com/stephenjl/hallpass
+Firmware downloads and the USB Connect page for **HallPass**, the classroom sign-out device. HallPass comes in two versions: **HallPass Mini** and **HallPass Touch**.
 
-| Folder | What it holds |
+## What is here
+
+| Item | What it is |
 |---|---|
-| `mini/` | HallPass Mini firmware (`HallPass_Mini_<date>_r<n>.ino.bin`) |
-| `touch/` | HallPass Touch firmware (`HallPass_Touch_<date>_r<n>.ino.bin`) |
-| `index.html` | The USB Connect web page (with `sw.js`, `manifest.webmanifest` and `icons/` so it can be installed as an app) |
-| `latest.json` | The newest version of each, with file size and SHA-256 checksum |
+| `mini/` | Firmware files for HallPass Mini |
+| `touch/` | Firmware files for HallPass Touch (none published yet) |
+| USB Connect | A web page that connects to your HallPass with a USB cable (see below) |
+| `latest.json` | A list of the newest version of each, used by update tools |
 
-These files are untested on hardware unless a release note says otherwise. Use them at your own risk.
+## Which file do I need?
+
+Open the folder for your device. Each file name shows the date and revision, for example `HallPass_Mini_2026-12-15_r1.ino.bin` is the Mini version from 15 December 2026, revision 1. Take the file with the newest date and the highest revision. `latest.json` also names it.
+
+## Update your HallPass over Wi-Fi
+
+1. Download the newest file for your device. On GitHub, open the file and choose **Download raw file**.
+2. Open your HallPass web page. Its address is shown on the HallPass screen.
+3. Go to **Settings**, then **Maintenance**, then **Firmware Update**.
+4. Choose the file you downloaded and press **Install Update**.
+5. Keep the HallPass plugged in until it restarts by itself. This takes about a minute.
+
+Your students, card links, attendance logs and settings are kept. To be safe, download a copy of your student list first: open **Students** and press **Back Up Student List**.
+
+If the Firmware Update page says that updates over Wi-Fi are not available on your unit, it needs a one-time update with a USB cable. Ask the person who set it up.
 
 ## USB Connect
 
-**HallPass USB Connect** is a web page that talks to a HallPass over its USB cable. It needs no school Wi-Fi. Use Chrome or Edge on a computer.
+USB Connect is a web page for your HallPass. Plug the HallPass into a computer with a USB cable and open the page in **Chrome or Edge**. You do not need school Wi-Fi.
 
 Open it here once GitHub Pages is switched on for this repository: https://stephenjl.github.io/HallPassPublic/
 
-It runs entirely in your browser and sends nothing anywhere. You can also install it as an app from the browser's address bar.
+The page runs in your browser and does not send anything over the internet. You can also install it as an app from the browser's address bar.
 
-## Install an update over Wi-Fi
+## Check your download (optional)
 
-This works only on a unit that was first uploaded over USB with the OTA partition layout (`partitions.csv`, see the main repository).
+`latest.json` lists a checksum (SHA-256) for each file. To check that your download is not damaged, compare it with your file's checksum.
 
-1. Download the newest `.ino.bin` for your device from the folder above.
-2. Open the HallPass web interface and go to **Settings > Maintenance > Firmware Update**.
-3. Choose the file and press **Install Update**. Keep the unit powered until it restarts by itself.
+## Licence and warranty
 
-Students, card links, logs and settings are kept. Download the student list and logs first as a precaution.
-
-## Check a download
-
-Compare the file's SHA-256 checksum with the one in `latest.json`:
-
-    sha256sum mini/HallPass_Mini_<date>_r<n>.ino.bin
-
-## Publishing a new version (maintainer)
-
-1. In the Arduino IDE, with the sketch folder named `HallPass_Mini_<date>_r<n>`, choose Sketch > Export Compiled Binary.
-2. Copy the `.ino.bin` file (not the merged or bootloader ones) into `mini/` or `touch/`.
-3. Run `python3 make_latest.py` to refresh `latest.json`.
-4. Commit and push.
-
-## Licence
-
-MIT. See `LICENSE`. The firmware includes third-party libraries under their own licences.
+MIT licence, see `LICENSE`. The firmware includes other open-source software that keeps its own licences. Everything here is provided as it is, without warranty.

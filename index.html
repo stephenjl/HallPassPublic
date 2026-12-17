@@ -117,7 +117,7 @@ This browser can't talk to USB devices. Open this page in <b>Google Chrome</b> o
 <div class="help">
 <ol>
 <li>Plug the HallPass into this computer with its USB cable.</li>
-<li>Close the Arduino Serial Monitor if it is open (only one program can use the cable).</li>
+<li>Close any other program that is using the USB cable, such as a serial monitor (only one program can use the cable at a time).</li>
 <li>Click <b>Connect device</b> and pick the HallPass from the list (on an ESP32-S3 board it is usually listed as <b>usbmodem</b> or <b>USB JTAG/serial</b>; older boards show <b>usbserial</b>, <b>SLAB</b> or <b>wchusbserial</b>).</li>
 </ol>
 <div class="sub" style="margin-top:10px">The HallPass may restart when you connect. Give it a few seconds.</div>
@@ -332,9 +332,9 @@ await port.open({ baudRate: BAUD });
 } catch (e) {
 port = null;
 var why = e && e.message ? e.message : String(e);
-stepSet('open', 'fail', 'Could not open the port: ' + why + '\nClose the Arduino Serial Monitor (or any other program using the cable), unplug and replug the HallPass, then click Connect device.');
+stepSet('open', 'fail', 'Could not open the port: ' + why + '\nClose any other program that is using the cable (such as a serial monitor), unplug and replug the HallPass, then click Connect device.');
 $('steps').querySelector('#st-open .std').style.whiteSpace = 'pre-line';
-msg('Could not open the port: ' + why + ' (is the Arduino Serial Monitor still open?)', 'warn');
+msg('Could not open the port: ' + why + ' (is another program, such as a serial monitor, still using the cable?)', 'warn');
 return;
 }
 stepSet('open', 'ok', 'Port open at ' + BAUD + ' baud');
