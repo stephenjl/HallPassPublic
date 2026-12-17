@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "mini": {
-    "label": "Mini v2026-12-15 r1",
-    "date": "2026-12-15",
-    "revision": 1,
-    "file": "mini/HallPass_Mini_2026-12-15_r1.bin",
-    "size": 1326800,
-    "sha256": "0536819d24bf89e85df3c746790711419d16e30f68af9bcef19d005473a8ad14"
+    "label": "Mini v2026-12-16 r2",
+    "date": "2026-12-16",
+    "revision": 2,
+    "file": "mini/HallPass_Mini_2026-12-16_r2.bin",
+    "size": 1342432,
+    "sha256": "2f83b1c280093e127c392bf569e30fbc99e9f3b453514e1160de0b77ef93aa6a"
   }
 }

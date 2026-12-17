@@ -13,7 +13,7 @@ Firmware downloads and the USB Connect page for **HallPass**, the classroom sign
 
 ## Which file do I need?
 
-Open the folder for your device. Each file name shows the date and revision, for example `HallPass_Mini_2026-12-15_r1.bin` is the Mini version from 15 December 2026, revision 1. Take the file with the newest date and the highest revision. `latest.json` also names it.
+Open the folder for your device. Each file name shows the date and revision, for example `HallPass_Mini_2026-12-16_r2.bin` is the Mini version from 16 December 2026, revision 2. Take the file with the newest date and the highest revision. `latest.json` also names it.
 
 ## Update your HallPass over Wi-Fi
 
