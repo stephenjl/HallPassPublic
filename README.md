@@ -1,4 +1,4 @@
-# HallPass release
+# HallPass Public
 
 Ready-to-install firmware for **HallPass Mini** and **HallPass Touch**, the classroom sign-out devices.
 The source code lives in the main HallPass repository: https://github.com/stephenjl/hallpass
