@@ -2,6 +2,8 @@
 
 Firmware downloads and the USB Connect page for **HallPass**, the classroom sign-out device. HallPass comes in two versions: **HallPass Mini** and **HallPass Touch**.
 
+**[Open HallPass USB Connect](https://stephenjl.github.io/HallPassPublic/)** to connect to your HallPass with a USB cable. Use Chrome or Edge on a computer.
+
 ## What is here
 
 | Item | What it is |
@@ -31,7 +33,7 @@ If the Firmware Update page says that updates over Wi-Fi are not available on yo
 
 USB Connect is a web page for your HallPass. Plug the HallPass into a computer with a USB cable and open the page in **Chrome or Edge**. You do not need school Wi-Fi.
 
-Open it here once GitHub Pages is switched on for this repository: https://stephenjl.github.io/HallPassPublic/
+Open it here: https://stephenjl.github.io/HallPassPublic/
 
 The page runs in your browser and does not send anything over the internet. You can also install it as an app from the browser's address bar.
 
