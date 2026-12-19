@@ -94,7 +94,7 @@ button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
 <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#17365d"/><rect x="17" y="9" width="30" height="46" rx="6" fill="#fff"/><rect x="27" y="13" width="10" height="5" rx="2.5" fill="#17365d"/><path d="M24 30h16M24 37h16M24 44h10" stroke="#2459d3" stroke-width="3.5" stroke-linecap="round" fill="none"/><circle cx="48" cy="48" r="9" fill="#22c55e" stroke="#fff" stroke-width="3"/></svg>
 <div>
 <h1>HallPass USB Connect</h1>
-<div class="ver">USB Connect v2026-12-11 r1</div>
+<div class="ver">USB Connect v2026-12-18 r1</div>
 <div class="sub" id="subtitle">Plug in your HallPass, then connect. No school Wi-Fi needed.</div>
 </div>
 </div>
@@ -153,6 +153,7 @@ var connected = false, gotStatus = false, busy = false;
 var pollTimer = null, helloTimer = null;
 var status = null;
 var enc = new TextEncoder();
+var fwCur = null;
 var pageShown = false, pageOk = false, renderTimer = null, blankTries = 0, netSeq = 0, netChain = Promise.resolve(), netCur = null, netBusy = false, curPath = '/';
 function $(id){ return document.getElementById(id); }
 function pad(n){ return (n < 10 ? '0' : '') + n; }
@@ -440,6 +441,9 @@ if (!gotStatus){ clearInterval(waitTimer); stepSet('wait', 'fail', 'The HallPass
 else setFvStatus('Failed: Direct Access USB was turned off on the HallPass.');
 if (netCur) netCur.done.rej(new Error('Direct Access USB is turned off on the HallPass.'));
 break;
+case 'FWA': fwReply(null, Number(f[1]) || 0); break;
+case 'FWOK': fwReply(null, 'ok'); break;
+case 'FWE': fwReply(new Error(f[1] || 'The update failed.')); break;
 case 'NA': if (netCur && netCur.id === f[1] && netCur.ack){ var ack = netCur.ack; netCur.ack = null; netCur.arm(); ack.res(); } break;
 case 'NX':
 if (netCur && netCur.id === f[1]){
@@ -596,6 +600,63 @@ var run = function(){ return netDo(method, path, body, ctype); };
 var p = netChain.then(run, run);
 netChain = p.catch(function(){});
 return p;
+}
+function fwReply(err, val){
+if (!fwCur || !fwCur.res) return;
+var r = fwCur.res, j = fwCur.rej;
+clearTimeout(fwCur.t); fwCur.res = fwCur.rej = null;
+if (err) j(err); else r(val);
+}
+function fwSend(line, ms){
+return new Promise(function(res, rej){
+fwCur.res = res; fwCur.rej = rej;
+clearTimeout(fwCur.t);
+fwCur.t = setTimeout(function(){ var e = new Error('The HallPass stopped answering.'); e.timeout = true; fwReply(e); }, ms);
+send(line);
+});
+}
+async function fwUpload(bytes, name){
+if (!connected){ setFvStatus('Failed: Not connected to the HallPass.'); return; }
+if (bytes.length < 100000 || bytes[0] !== 0xE9){
+setFvStatus('Failed: Please choose the HallPass firmware file, which ends in .bin.');
+msg('That file does not look like HallPass firmware: ' + name, 'warn');
+return;
+}
+netBusy = true;
+fwCur = { res: null, rej: null, t: null };
+var ok = false;
+try {
+setFvStatus('Uploading firmware 0%');
+var hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), hex = '';
+for (var h = 0; h < hash.length; h++) hex += (hash[h] < 16 ? '0' : '') + hash[h].toString(16);
+msg('Installing ' + name + ' (' + Math.round(bytes.length / 1024) + ' KB). Keep the USB cable connected.');
+try { await fwSend('HP FWBEGIN ' + bytes.length + '|' + hex, 6000); }
+catch (e){
+if (e.timeout) throw new Error('This HallPass cannot take updates over the USB cable yet. Update it once over Wi-Fi, then USB will work next time.');
+throw e;
+}
+var off = 0, prev = 0, tries = 0, stalls = 0, t0 = Date.now();
+while (off < bytes.length){
+setFvStatus('Uploading firmware ' + Math.floor(off * 100 / bytes.length) + '% \u00b7 ' + Math.round((Date.now() - t0) / 1000) + ' s');
+var got;
+try { got = await fwSend('HP FWDATA ' + off + '|' + b64(bytes.subarray(off, off + 384)), 8000); tries = 0; }
+catch (e){ if (e.timeout && ++tries < 3) continue; throw e; }
+if (got <= prev){ if (++stalls > 5) throw new Error('The HallPass is not accepting the update.'); } else stalls = 0;
+prev = off = got;
+}
+setFvStatus('Uploading firmware 100% \u00b7 checking');
+await fwSend('HP FWEND', 30000);
+ok = true;
+msg('Firmware installed in ' + Math.round((Date.now() - t0) / 1000) + ' s. The HallPass is restarting: click Connect again in about 15 seconds.');
+setFvStatus('Done. The HallPass is restarting: click Connect again in about 15 seconds.');
+} catch (e) {
+send('HP FWCANCEL');
+setFvStatus('Failed: ' + e.message);
+msg('Firmware update failed: ' + e.message + ' The HallPass keeps running its current firmware.', 'warn');
+} finally {
+clearTimeout(fwCur.t); fwCur = null; netBusy = false;
+}
+return ok;
 }
 function toPath(loc, base){
 var u = new URL(loc, 'http://hallpass' + (base || '/'));
@@ -811,6 +872,11 @@ if (v && v.hpfile) return [en[0], new File([v.buf], v.name, { type: v.type })];
 return en;
 });
 var isFile = function(v){ return v && typeof v === 'object' && 'name' in v; };
+var fwEntry = null;
+entries.forEach(function(en){ if (!fwEntry && isFile(en[1])) fwEntry = en[1]; });
+if (m.method === 'POST' && fwEntry && /^\/update(\?|$)/.test(action)){
+return fwUpload(new Uint8Array(await fwEntry.arrayBuffer()), fwEntry.name);
+}
 var strEntries = entries.map(function(en){ return [en[0], isFile(en[1]) ? en[1].name : String(en[1])]; });
 if (m.method !== 'POST'){
 var u = new URL(action, 'http://hallpass');
