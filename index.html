@@ -94,7 +94,7 @@ button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
 <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#17365d"/><rect x="17" y="9" width="30" height="46" rx="6" fill="#fff"/><rect x="27" y="13" width="10" height="5" rx="2.5" fill="#17365d"/><path d="M24 30h16M24 37h16M24 44h10" stroke="#2459d3" stroke-width="3.5" stroke-linecap="round" fill="none"/><circle cx="48" cy="48" r="9" fill="#22c55e" stroke="#fff" stroke-width="3"/></svg>
 <div>
 <h1>HallPass USB Connect</h1>
-<div class="ver">USB Connect v2026-12-18 r1</div>
+<div class="ver">USB Connect v2026-12-18 r2</div>
 <div class="sub" id="subtitle">Plug in your HallPass, then connect. No school Wi-Fi needed.</div>
 </div>
 </div>
@@ -700,6 +700,7 @@ if (!a) return;
 var h = a.getAttribute('href');
 if (!h || h.charAt(0) === '#' || /^(javascript|mailto|tel):/i.test(h)) return;
 e.preventDefault();
+if (/^https?:\/\//i.test(h)) { toParent({ t: 'open', url: h }); return; }   /* a web address, not a page on the HallPass */
 toParent({ t: 'nav', url: h });
 });
 document.addEventListener('submit', function(e){
@@ -906,6 +907,7 @@ if (e.source !== $('frame').contentWindow) return;
 var m = e.data;
 if (!m || m.hp !== 1) return;
 if (m.t === 'nav') navigate('GET', toPath(m.url, curPath));
+else if (m.t === 'open') { if (/^https:\/\//i.test(m.url)) window.open(m.url, '_blank', 'noopener'); }
 else if (m.t === 'reload') navigate('GET', curPath, null, '', { scroll: m.scroll });
 else if (m.t === 'formwait') { setFvStatus('Preparing upload\u2026'); }
 else if (m.t === 'formerr') { setFvStatus('Failed: could not read the file (' + m.text + ').'); msg('Could not read the chosen file: ' + m.text, 'warn'); }
