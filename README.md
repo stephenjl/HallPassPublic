@@ -10,13 +10,9 @@ Connect your HallPass to a computer with a USB cable, then open the page above i
 
 ## Update your HallPass
 
-1. **Download the newest firmware** for your device:
-   - HallPass Mini: [open the Mini folder](https://github.com/stephenjl/HallPassPublic/tree/main/mini)
-   - HallPass Touch: [open the Touch folder](https://github.com/stephenjl/HallPassPublic/tree/main/touch)
-
-   Click the file with the newest date and revision, then click the download button.
-2. **Open your HallPass web page.** Its address is shown on the HallPass screen.
-3. Go to **Settings**, then **Maintenance**, then **Firmware Update**.
+1. **Open your HallPass web page**, either from the address shown on the HallPass screen or through USB Connect above.
+2. Go to **Settings**, then **Maintenance**, then **Firmware Update**.
+3. The page shows your **current version** and the **newest version**. If a newer one is available, press **Download Now**. This needs the computer or phone to be online.
 4. **Choose the file** you downloaded and press **Install Update**.
 5. **Keep the HallPass plugged in** until it restarts by itself. This takes about a minute.
 
@@ -26,7 +22,7 @@ If the Firmware Update page says that updates over Wi-Fi are not available on yo
 
 ## Good to know
 
-- **File names** show the device, the date and the revision. For example, `HallPass_Mini_2026-12-16_r2.bin` is the Mini version from 16 December 2026, revision 2.
+- **File names** show the device, the date and the revision. For example, `HallPass_Mini_2026-12-20_r5.bin` is the Mini version from 20 December 2026, revision 5.
 - **Check a download (optional):** `latest.json` lists the newest file for each device with a checksum (SHA-256). Compare it with your file's checksum to make sure the download is not damaged.
 
 ## Licence
