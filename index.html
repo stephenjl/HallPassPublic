@@ -94,7 +94,7 @@ button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
 <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#17365d"/><rect x="17" y="9" width="30" height="46" rx="6" fill="#fff"/><rect x="27" y="13" width="10" height="5" rx="2.5" fill="#17365d"/><path d="M24 30h16M24 37h16M24 44h10" stroke="#2459d3" stroke-width="3.5" stroke-linecap="round" fill="none"/><circle cx="48" cy="48" r="9" fill="#22c55e" stroke="#fff" stroke-width="3"/></svg>
 <div>
 <h1>HallPass USB Connect</h1>
-<div class="ver">USB Connect v2026-12-19 r1</div>
+<div class="ver">USB Connect v2026-12-20 r1</div>
 <div class="sub" id="subtitle">Plug in your HallPass, then connect. No school Wi-Fi needed.</div>
 </div>
 </div>
@@ -674,8 +674,10 @@ setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 function shimMain(scrollY, refreshSecs){
 var pending = {}, seq = 0;
 function toParent(m){ m.hp = 1; parent.postMessage(m, '*'); }
+var nativeFetch = window.fetch.bind(window);
 window.fetch = function(url, opts){
 opts = opts || {};
+if (/^https:\/\//i.test(String(url))) return nativeFetch(url, opts);   /* web addresses go straight to the internet, not over the cable */
 return new Promise(function(resolve, reject){
 var id = ++seq;
 pending[id] = { resolve: resolve, reject: reject };
