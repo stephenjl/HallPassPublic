@@ -1,0 +1,1 @@
+940c455cfcc92f9ea9b7719bf956e3a96dc3f2064d7ec10b8510663a2b0cc6f1  out/HallPass_Mini_2026-12-22_r3.bin
