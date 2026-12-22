@@ -22,7 +22,7 @@ If the Firmware Update page says that updates over Wi-Fi are not available on yo
 
 ## Good to know
 
-- **File names** show the device, the date and the revision. For example, `HallPass_Mini_2026-12-22_r3.bin` is the Mini version from 21 December 2026, revision 22.
+- **File names** show the device, the date and the revision. For example, `HallPass_Mini_2026-12-22_r4.bin` is the Mini version from 21 December 2026, revision 22.
 - **Check a download (optional):** `latest.json` lists the newest file for each device with a checksum (SHA-256). Compare it with your file's checksum to make sure the download is not damaged.
 
 ## Licence

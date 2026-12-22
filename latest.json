@@ -1,19 +1,19 @@
 {
   "schema": 1,
   "mini": {
-    "label": "Mini v2026-12-22 r3",
+    "label": "Mini v2026-12-22 r4",
     "date": "2026-12-22",
-    "revision": 3,
-    "file": "mini/HallPass_Mini_2026-12-22_r3.bin",
-    "size": 1378816,
-    "sha256": "940c455cfcc92f9ea9b7719bf956e3a96dc3f2064d7ec10b8510663a2b0cc6f1"
+    "revision": 4,
+    "file": "mini/HallPass_Mini_2026-12-22_r4.bin",
+    "size": 1376288,
+    "sha256": "0a7f3cbca5d20f60b9bac73edafc211d06976ae70c1496f2f9892b8f9327655e"
   },
   "touch": {
-    "label": "Touch v2026-12-22 r3",
+    "label": "Touch v2026-12-22 r4",
     "date": "2026-12-22",
-    "revision": 3,
-    "file": "touch/HallPass_Touch_2026-12-22_r3.bin",
-    "size": 1437792,
-    "sha256": "89ef488335ad5ac4f3c36522f3c6236a78ebd066c8e34eddff891ec14252df3d"
+    "revision": 4,
+    "file": "touch/HallPass_Touch_2026-12-22_r4.bin",
+    "size": 1435264,
+    "sha256": "b029bb7f6209104d825881c151830ae6351271911ca6604808d26042647b9fc0"
   }
 }
