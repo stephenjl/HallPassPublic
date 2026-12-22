@@ -1,4 +1,4 @@
-const CACHE = 'hallpass-public-usb-2026-12-21-r1';
+const CACHE = 'hallpass-public-usb-2026-12-22-r2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest',
 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/icon-180.png'];
 self.addEventListener('install', e => {
