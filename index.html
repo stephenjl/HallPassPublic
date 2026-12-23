@@ -14,7 +14,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Arial,sans-ser
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:-24px 0 18px;padding:22px 0 14px;background:var(--navy);color:#fff;box-shadow:0 0 0 100vmax var(--navy);clip-path:inset(0 -100vmax)}
 h1{font-size:22px;margin:0;color:#fff}h1 span{color:#22c55e}
 .brand{display:flex;align-items:center;gap:12px}
-.logo{width:42px;height:42px;flex:none}
+.logo{width:42px;height:42px;flex:none;margin-bottom:-8px}
 .sub{color:var(--mute);font-size:13px}
 header .sub{color:var(--sub)}
 .seg{display:inline-flex;align-items:stretch;gap:2px}
@@ -94,7 +94,7 @@ button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
 <svg class="logo" style="box-shadow:none" viewBox="2 1 59 59" aria-hidden="true"><g transform="translate(0 0) scale(1)"><rect x="4" y="3" width="46" height="44" rx="9" fill="#fff"/><rect x="19" y="8" width="16" height="5" rx="2.5" fill="#17365d"/><circle cx="19" cy="25" r="6" fill="#17365d"/><path d="M9 41v-2a8 8 0 0 1 8-8h4a8 8 0 0 1 8 8v2z" fill="#17365d"/><path d="M32 23h14M32 30h14M32 37h8" stroke="#2459d3" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="46" cy="46" r="12" fill="#22c55e" stroke="#17365d" stroke-width="3.5"/><path d="M40.5 46.5l4 4 7.5-8" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></svg>
 <div>
 <h1>Hall<span>Pass</span> USB Connect</h1>
-<div class="ver">USB Connect v2026-12-23 r2</div>
+<div class="ver">USB Connect v2026-12-23 r4</div>
 <div class="sub" id="subtitle">Plug in your HallPass, then connect. No school Wi-Fi needed.</div>
 </div>
 </div>
@@ -729,11 +729,12 @@ function installBar(){
 var blank = !((document.body && document.body.innerText || '').replace(/\s+/g, '').length);
 var st = document.createElement('style');
 st.textContent = '#hpusb{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-left:auto;align-self:flex-end;margin-right:-6px;margin-bottom:-2px}'
-+ '#hpusb .seg{display:inline-flex;align-items:stretch;border:1px solid rgba(255,255,255,.38);border-radius:12px;overflow:hidden;background:rgba(255,255,255,.08)}'
++ '#hpusb .seg{opacity:.4;transition:opacity .25s;display:inline-flex;align-items:stretch;border:1px solid rgba(255,255,255,.38);border-radius:12px;overflow:hidden;background:rgba(255,255,255,.08)}'
 + '#hpusb .seg button{font:600 13px Arial,sans-serif;color:#fff;background:none;border:0;border-radius:0;padding:8px 15px;margin:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}'
 + '#hpusb .seg button+button{border-left:1px solid rgba(255,255,255,.25)}#hpusb .seg button:hover{background:rgba(255,255,255,.18)}#hpusb .seg button:focus-visible{outline:2px solid #fff;outline-offset:-3px}'
 + '#hpusb .ic{font-size:17px;line-height:1}#hpusb .conn{min-width:176px}#hpusb .dot{width:9px;height:9px;border-radius:50%;background:#4ade80;flex:none;animation:hpglow 2.2s ease-out infinite}'
 + '#hpusb .conn .off{display:none}#hpusb .conn:hover .on,#hpusb .conn:focus-visible .on{display:none}#hpusb .conn:hover .off,#hpusb .conn:focus-visible .off{display:inline}#hpusb .conn:hover .dot,#hpusb .conn:focus-visible .dot{background:#fca5a5;animation:none}'
++ '#hpusb .seg:hover,#hpusb .seg:focus-within{opacity:1}#hpusb .seg:has(.spin:not([hidden])){opacity:1}'
 + '#hpusb .spin:not([hidden])+.ic{display:none}'
 + '#hpusb .msg{font:13px Arial,sans-serif;color:#ffd7d2;max-width:300px}#hpusb .msg:empty{display:none}#hpusb .msg.prog{color:#dce7f4}'
 + '#hpusb .spin{width:15px;height:15px;border-radius:50%;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;animation:hpspin .75s linear infinite;flex:none}@keyframes hpspin{to{transform:rotate(360deg)}}@keyframes hppulse{0%,100%{opacity:.35}50%{opacity:1}}@keyframes hpglow{0%{box-shadow:0 0 0 0 rgba(74,222,128,.55)}70%,100%{box-shadow:0 0 0 7px rgba(74,222,128,0)}}'
