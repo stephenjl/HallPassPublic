@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HallPass USB Connect</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20viewBox=%270%200%2064%2064%27%3E%3Crect%20x=%272%27%20y=%272%27%20width=%2760%27%20height=%2760%27%20rx=%2716%27%20fill=%27%2317365d%27%20stroke=%27%23fff%27%20stroke-width=%273%27/%3E%3Cg%20transform=%27translate%289%209%29%20scale%280.78%29%27%3E%3Crect%20x=%274%27%20y=%273%27%20width=%2746%27%20height=%2744%27%20rx=%279%27%20fill=%27%23fff%27/%3E%3Crect%20x=%2719%27%20y=%278%27%20width=%2716%27%20height=%275%27%20rx=%272.5%27%20fill=%27%2317365d%27/%3E%3Ccircle%20cx=%2719%27%20cy=%2725%27%20r=%276%27%20fill=%27%2317365d%27/%3E%3Cpath%20d=%27M9%2041v-2a8%208%200%200%201%208-8h4a8%208%200%200%201%208%208v2z%27%20fill=%27%2317365d%27/%3E%3Cpath%20d=%27M32%2023h14M32%2030h14M32%2037h8%27%20stroke=%27%232459d3%27%20stroke-width=%274%27%20stroke-linecap=%27round%27%20fill=%27none%27/%3E%3Ccircle%20cx=%2746%27%20cy=%2746%27%20r=%2712%27%20fill=%27%2322c55e%27%20stroke=%27%2317365d%27%20stroke-width=%273.5%27/%3E%3Cpath%20d=%27M40.5%2046.5l4%204%207.5-8%27%20stroke=%27%23fff%27%20stroke-width=%273.6%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20fill=%27none%27/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20viewBox=%272%201%2059%2059%27%3E%3Cg%20transform=%22translate%280%200%29%20scale%281%29%22%3E%3Crect%20x=%224%22%20y=%223%22%20width=%2246%22%20height=%2244%22%20rx=%229%22%20fill=%22%23fff%22/%3E%3Crect%20x=%2219%22%20y=%228%22%20width=%2216%22%20height=%225%22%20rx=%222.5%22%20fill=%22%2317365d%22/%3E%3Ccircle%20cx=%2219%22%20cy=%2225%22%20r=%226%22%20fill=%22%2317365d%22/%3E%3Cpath%20d=%22M9%2041v-2a8%208%200%200%201%208-8h4a8%208%200%200%201%208%208v2z%22%20fill=%22%2317365d%22/%3E%3Cpath%20d=%22M32%2023h14M32%2030h14M32%2037h8%22%20stroke=%22%232459d3%22%20stroke-width=%224%22%20stroke-linecap=%22round%22%20fill=%22none%22/%3E%3Ccircle%20cx=%2246%22%20cy=%2246%22%20r=%2212%22%20fill=%22%2322c55e%22%20stroke=%22%2317365d%22%20stroke-width=%223.5%22/%3E%3Cpath%20d=%22M40.5%2046.5l4%204%207.5-8%22%20stroke=%22%23fff%22%20stroke-width=%223.6%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%20fill=%22none%22/%3E%3C/g%3E%3C/svg%3E">
 <style>
 :root{--navy:#17365d;--sub:#dce7f4;--head:#17365d;--bg:#f2f4f7;--card:#fff;--ink:#24364b;--mute:#566579;--line:#d7dee8;--accent:#2459d3;--ok:#2e7d32;--okbg:#e6f3e7;--warn:#c62828;--warnbg:#fdecea;--amber:#9a6200;--amberbg:#fff4de;--log:#0f1620;--logink:#9fe3b4}
 @media (prefers-color-scheme:dark){:root{--head:#e8edf3;--bg:#10151c;--card:#18202a;--ink:#e8edf3;--mute:#93a0b1;--line:#2a3441;--accent:#6b9bff;--ok:#5fd18a;--okbg:#17301f;--warn:#ff8a80;--warnbg:#3a1d1d;--amber:#f2c26b;--amberbg:#3a2e14;--log:#0a0e13;--logink:#9fe3b4}}
@@ -12,7 +12,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Arial,sans-serif}
 .wrap{max-width:980px;margin:0 auto;padding:24px 20px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:-24px 0 18px;padding:22px 0 14px;background:var(--navy);color:#fff;box-shadow:0 0 0 100vmax var(--navy);clip-path:inset(0 -100vmax)}
-h1{font-size:22px;margin:0;color:#fff}
+h1{font-size:22px;margin:0;color:#fff}h1 span{color:#22c55e}
 .brand{display:flex;align-items:center;gap:12px}
 .logo{width:42px;height:42px;flex:none}
 .sub{color:var(--mute);font-size:13px}
@@ -91,10 +91,10 @@ button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
 <div class="wrap">
 <header>
 <div class="brand">
-<svg class="logo" style="box-shadow:none" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="16" fill="#17365d" stroke="#fff" stroke-width="3"/><g transform="translate(9 9) scale(0.78)"><rect x="4" y="3" width="46" height="44" rx="9" fill="#fff"/><rect x="19" y="8" width="16" height="5" rx="2.5" fill="#17365d"/><circle cx="19" cy="25" r="6" fill="#17365d"/><path d="M9 41v-2a8 8 0 0 1 8-8h4a8 8 0 0 1 8 8v2z" fill="#17365d"/><path d="M32 23h14M32 30h14M32 37h8" stroke="#2459d3" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="46" cy="46" r="12" fill="#22c55e" stroke="#17365d" stroke-width="3.5"/><path d="M40.5 46.5l4 4 7.5-8" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></svg>
+<svg class="logo" style="box-shadow:none" viewBox="2 1 59 59" aria-hidden="true"><g transform="translate(0 0) scale(1)"><rect x="4" y="3" width="46" height="44" rx="9" fill="#fff"/><rect x="19" y="8" width="16" height="5" rx="2.5" fill="#17365d"/><circle cx="19" cy="25" r="6" fill="#17365d"/><path d="M9 41v-2a8 8 0 0 1 8-8h4a8 8 0 0 1 8 8v2z" fill="#17365d"/><path d="M32 23h14M32 30h14M32 37h8" stroke="#2459d3" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="46" cy="46" r="12" fill="#22c55e" stroke="#17365d" stroke-width="3.5"/><path d="M40.5 46.5l4 4 7.5-8" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></svg>
 <div>
-<h1>HallPass USB Connect</h1>
-<div class="ver">USB Connect v2026-12-22 r2</div>
+<h1>Hall<span>Pass</span> USB Connect</h1>
+<div class="ver">USB Connect v2026-12-23 r2</div>
 <div class="sub" id="subtitle">Plug in your HallPass, then connect. No school Wi-Fi needed.</div>
 </div>
 </div>
