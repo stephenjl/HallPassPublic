@@ -1,6 +1,14 @@
 # HallPass Public
 
-Downloads and tools for **HallPass**, the classroom sign-out device. HallPass comes in two versions: **HallPass Mini** and **HallPass Touch**.
+Downloads and tools for **HallPass**, classroom sign-out. HallPass comes as two devices, **HallPass Mini** and **HallPass Touch**, and as **HallPass Lite**, which runs on a phone or computer.
+
+## HallPass Lite
+
+**[Open HallPass Lite](https://stephenjl.github.io/HallPassPublic/lite/)**
+
+Uses your phone or computer camera to scan student ID cards. Open the page, press **Start camera** and allow camera access. To add your class list, tap the padlock, set a teacher password and choose **Import roster**.
+
+Your class list and sign-out records stay in that browser and are not uploaded. There is no export yet, and clearing the browser's data erases them. You need to be online to open the page. Check your school's rules before adding student names.
 
 ## USB Connect
 
@@ -28,4 +36,4 @@ If the Firmware Update page says that updates over Wi-Fi are not available on yo
 
 ## Licence
 
-MIT licence, see `LICENSE`. The firmware includes other open-source software that keeps its own licences. Everything here is provided as it is, without warranty.
+© 2026 Stephen Looney. All rights reserved. See `LICENSE`. The firmware includes other open-source software that keeps its own licences. Everything here is provided as it is, without warranty.
