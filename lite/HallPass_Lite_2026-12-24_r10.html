@@ -59,7 +59,7 @@ main{padding:20px;gap:16px}
 
 <main>
   <div class="banner"><svg class='logo' viewBox='2 1 59 59' aria-hidden='true'><g transform='translate(0 0) scale(1)'><rect x='4' y='3' width='46' height='44' rx='9' fill='#fff'/><rect x='19' y='8' width='16' height='5' rx='2.5' fill='#17365d'/><circle cx='19' cy='25' r='6' fill='#17365d'/><path d='M9 41v-2a8 8 0 0 1 8-8h4a8 8 0 0 1 8 8v2z' fill='#17365d'/><path d='M32 23h14M32 30h14M32 37h8' stroke='#2459d3' stroke-width='4' stroke-linecap='round' fill='none'/><circle cx='46' cy='46' r='12' fill='#22c55e' stroke='#17365d' stroke-width='3.5'/><path d='M40.5 46.5l4 4 7.5-8' stroke='#fff' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round' fill='none'/></g></svg><div class="brand"><h1>Hall<span>Pass</span> Lite</h1><p>Student sign-out</p></div>
-<span class="ver">Lite v2026-12-24 r9</span>
+<span class="ver">Lite v2026-12-24 r10</span>
 <button id="teacher" aria-label="Unlock teacher options">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path id="shackle" d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
 </button></div>
@@ -153,9 +153,12 @@ async function makeEngine() {
   } };
 }
 
-const fresh = () => ({ students: {}, log: [], reasons: ['Washroom', 'Counsellor Appt'], n: 0 });
+const fresh = () => ({ students: {}, log: [], reasons: ['Washroom', 'Counsellor Appt'] });
 let data = fresh();
 try { data = JSON.parse(localStorage.getItem(KEY)) || data; } catch (e) {}
+// Earlier versions made up test students before a roster was imported: remove them.
+for (const [id, s] of Object.entries(data.students)) if (s.test) delete data.students[id];
+data.log = data.log.filter(r => !r.test);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { guide('Save failed', 'Could not save on this phone', true); } };
 let linkToken = '';
 let unlocked = false, lastTouch = 0;
@@ -215,7 +218,7 @@ const LIST_HEAD = 'Pupil#,UsualFirst,UsualLast,ArtonaID';
 const fullName = s => (s.first + ' ' + s.last).trim();
 // The devices do not quote fields, so commas and line breaks are removed from values.
 const clean = v => String(v || '').replace(/[,\r\n|]+/g, ' ').trim();
-const hasRoster = () => Object.values(data.students).some(s => !s.test);
+const hasRoster = () => Object.keys(data.students).length > 0;
 
 function stamp() {
   const d = new Date(), p = n => String(n).padStart(2, '0');
@@ -223,7 +226,7 @@ function stamp() {
 }
 function logRow(id, action, reason) {
   const s = data.students[id];
-  const row = { id, test: !!s.test, line: [stamp(), s.test ? '' : id, s.first, s.last, action, reason].join(',') };
+  const row = { id, line: [stamp(), id, s.first, s.last, action, reason].join(',') };
   data.log.push(row);
   return row;
 }
@@ -286,15 +289,7 @@ function scanned(code) {
   const token = url ? artonaToken(code) : '';
   if (url && !token) return notice('Not recognized', 'Not a student card');
 
-  // Until a roster is imported, each new card becomes a made-up student.
-  if (!hasRoster()) {
-    const key = 'test:' + (token || code);
-    if (!data.students[key]) {
-      data.students[key] = { first: 'Test', last: 'Student ' + (++data.n), artona: '', out: 0, reason: '', test: true };
-      save();
-    }
-    return handle(key);
-  }
+  if (!hasRoster()) return notice('No student list', 'See teacher');
 
   if (linkToken) {
     if (url) return;                       // the card QR again: keep waiting for the school ID
@@ -462,7 +457,6 @@ function importRoster(text) {
   }
   if (!Object.keys(next).length) return null;
   data.students = next;
-  data.log = data.log.filter(r => !r.test);
   save(); close(); setLink(''); render();
   return Object.keys(next).length;
 }
@@ -478,8 +472,8 @@ $('file').onchange = async () => {
 function render() {
   const out = Object.entries(data.students).filter(([, s]) => s.out).sort((a, b) => a[1].out - b[1].out);
   $('count').textContent = 'Students Checked Out' + (out.length ? ' (' + out.length + ')' : '');
-  const total = Object.values(data.students).filter(s => !s.test).length;
-  $('rosterinfo').textContent = total ? 'Students loaded: ' + total : 'No roster: test names only';
+  const total = Object.keys(data.students).length;
+  $('rosterinfo').textContent = total ? 'Students loaded: ' + total : 'No roster: import your class list';
   $('list').replaceChildren(...out.map(([id, s]) => {
     const ms = Date.now() - s.out, over = ms >= OVERDUE_MS, t = Math.floor(ms / 1000);
     const card = document.createElement('div');

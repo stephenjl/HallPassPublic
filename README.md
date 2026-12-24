@@ -6,7 +6,7 @@ Downloads and tools for **HallPass**, classroom sign-out. HallPass comes as two 
 
 **[Open HallPass Lite](https://stephenjl.github.io/HallPassPublic/lite/)**
 
-Uses your phone or computer camera to scan student ID cards. Open the page, press **Start camera** and allow camera access. To add your class list, tap the padlock, set a teacher password and choose **Import roster**.
+Uses your phone or computer camera to scan student ID cards. Open the page, press **Start camera** and allow camera access. Before anyone can sign out, add your class list: tap the padlock, set a teacher password and choose **Import roster**.
 
 Your class list and sign-out records stay in that browser and are not uploaded. There is no export yet, and clearing the browser's data erases them. You need to be online to open the page. Check your school's rules before adding student names.
 
