@@ -13,9 +13,10 @@ h1{margin:0;font-size:22px}
 h2{margin:0;font-size:18px;color:#17365D}
 small{color:#DCE7F4}
 main{box-sizing:border-box;width:100%;padding:12px 12px 32px;display:flex;flex-direction:column;gap:10px}
-#view{position:relative;background:#101828;border-radius:12px;overflow:hidden;height:22vh;min-height:150px}
+#view{position:relative;background:#101828;border-radius:12px;overflow:hidden;height:calc(50vh - 100px);height:calc(50dvh - 100px);min-height:150px}
 video{width:100%;height:100%;object-fit:cover}
-#status{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#fff;text-shadow:0 0 4px #000}
+#status{position:absolute;left:0;right:0;bottom:0;padding:8px 10px;text-align:center;color:#fff;background:rgba(16,24,40,.78);line-height:1.3}
+#status strong{display:block;font-size:20px}#status.bad{background:#B42318}
 button{min-height:48px;border:1px solid #D7DEE8;border-radius:10px;background:#fff;color:#24364B;font:inherit;padding:0 14px}
 button.main{border:0;background:#2459D3;color:#fff;font-weight:700}
 .card{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #D7DEE8;border-radius:12px;padding:12px}
@@ -48,8 +49,8 @@ button.main{border:0;background:#2459D3;color:#fff;font-weight:700}
 @media (min-width:700px){
 main{padding:20px;gap:16px}
 .banner{padding:18px 22px}.logo{width:64px;height:64px;flex-basis:64px;margin-bottom:-12px}
-.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:16px;align-items:start}
-#view{height:34vh;min-height:220px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+#view{height:calc(100vh - 215px);height:calc(100dvh - 215px);min-height:220px}
 }
 [hidden]{display:none!important}
 </style>
@@ -58,24 +59,25 @@ main{padding:20px;gap:16px}
 
 <main>
   <div class="banner"><svg class='logo' viewBox='2 1 59 59' aria-hidden='true'><g transform='translate(0 0) scale(1)'><rect x='4' y='3' width='46' height='44' rx='9' fill='#fff'/><rect x='19' y='8' width='16' height='5' rx='2.5' fill='#17365d'/><circle cx='19' cy='25' r='6' fill='#17365d'/><path d='M9 41v-2a8 8 0 0 1 8-8h4a8 8 0 0 1 8 8v2z' fill='#17365d'/><path d='M32 23h14M32 30h14M32 37h8' stroke='#2459d3' stroke-width='4' stroke-linecap='round' fill='none'/><circle cx='46' cy='46' r='12' fill='#22c55e' stroke='#17365d' stroke-width='3.5'/><path d='M40.5 46.5l4 4 7.5-8' stroke='#fff' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round' fill='none'/></g></svg><div class="brand"><h1>Hall<span>Pass</span> Lite</h1><p>Student sign-out</p></div>
-<span class="ver">Lite v2026-12-24 r5</span>
+<span class="ver">Lite v2026-12-24 r9</span>
 <button id="teacher" aria-label="Unlock teacher options">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path id="shackle" d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
 </button></div>
   <div class="cols"><div class="col">
-  <div id="view"><video id="video" playsinline muted></video><span id="status">Tap Start camera</span></div>
+  <div id="view"><video id="video" playsinline muted></video><div id="status" role="status"><strong>Tap Start camera to scan</strong></div></div>
   <button id="go" class="main">Start camera</button>
   <button id="torch" hidden>Light on / off</button>
   </div><div class="col">
-  <h2 id="count">Out now (0)</h2>
+  <h2 id="count">Students Checked Out</h2>
   <div id="list"></div>
-  <div id="link" class="card" hidden><div><strong>Link this card</strong><small>Now scan the barcode (school ID) on the same card.</small></div><button id="linkcancel">Cancel</button></div>
+  <div id="link" class="card" hidden><div><strong>Link your card</strong><small>Scan school ID barcode on the same card.</small></div><button id="linkcancel">Cancel</button></div>
   <div id="menu" hidden>
     <h2>Teacher options</h2><span id="rosterinfo"></span>
     <label class="btn">Import roster (CSV)<input id="file" type="file" accept=".csv,text/csv" hidden></label>
     <button id="editreasons">Edit reasons</button>
     <button id="changepw">Change password</button>
     <button id="reset">Clear all data</button>
+    <div class="coffee"><a href="https://buymeacoffee.com/stephenjl" target="_blank" rel="noopener">buymeacoffee.com/stephenjl</a></div>
   </div>
   </div></div>
 </main>
@@ -97,7 +99,7 @@ main{padding:20px;gap:16px}
 </form>
 
 <div id="reason" class="sheet" hidden>
-  <header><small>Reason for leaving</small><h1 id="rname"></h1></header>
+  <header><small>Student found</small><h1 id="rname"></h1><small>Tap a reason</small></header>
   <div class="body" id="reasons"></div>
   <div class="body" style="flex:0"><button id="cancel">Cancel</button></div>
 </div>
@@ -154,7 +156,7 @@ async function makeEngine() {
 const fresh = () => ({ students: {}, log: [], reasons: ['Washroom', 'Counsellor Appt'], n: 0 });
 let data = fresh();
 try { data = JSON.parse(localStorage.getItem(KEY)) || data; } catch (e) {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { $('status').textContent = 'Could not save on this phone'; } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { guide('Save failed', 'Could not save on this phone', true); } };
 let linkToken = '';
 let unlocked = false, lastTouch = 0;
 const LOCK_MS = 15000;
@@ -234,18 +236,38 @@ function artonaToken(code) {
   return /^[A-Za-z0-9_-]{1,64}$/.test(t) ? t : '';
 }
 
-function notice(text, cue = 'error') { $('status').textContent = text; sound(cue); }
+// On-screen directions, worded like the prompts on HallPass Mini and Touch.
+let guideTimer = 0;
+function guide(title, line = '', bad = false) {
+  clearTimeout(guideTimer);
+  const t = document.createElement('strong'), l = document.createElement('span');
+  t.textContent = title; l.textContent = line;
+  $('status').replaceChildren(t, l);
+  $('status').className = bad ? 'bad' : '';
+}
+// The direction for whatever the app is waiting for now.
+function ready() {
+  if (!stream) guide('Tap Start camera to scan');
+  else if (linkToken) guide('Link your card', 'Scan school ID barcode');
+  else guide('Ready to scan', 'Hold ID to the camera');
+}
+// A problem stays up for 4 seconds, then the direction comes back.
+function notice(title, line) {
+  guide(title, line, true); sound('error');
+  guideTimer = setTimeout(ready, 4000);
+}
 
 function setLink(token) {
   linkToken = token;
   $('link').hidden = !token;
+  ready();
   if (token) $('link').scrollIntoView({ block: 'nearest' });
 }
 
 function handle(id, quiet) {
   const s = data.students[id];
   busy = true;
-  $('status').textContent = 'Point camera at student ID';
+  ready();
   if (s.out) return signIn(id);
   if (!quiet) sound('scan');
   pending = id;
@@ -262,7 +284,7 @@ function scanned(code) {
   if (!code) return;
   const url = /^https?:\/\//i.test(code);
   const token = url ? artonaToken(code) : '';
-  if (url && !token) return notice('Unrecognized QR code');
+  if (url && !token) return notice('Not recognized', 'Not a student card');
 
   // Until a roster is imported, each new card becomes a made-up student.
   if (!hasRoster()) {
@@ -276,7 +298,7 @@ function scanned(code) {
 
   if (linkToken) {
     if (url) return;                       // the card QR again: keep waiting for the school ID
-    if (!data.students[code]) return notice('Not in student list');
+    if (!data.students[code]) return notice('Not recognized', 'Scan your school ID again');
     for (const s of Object.values(data.students)) if (s.artona === linkToken) s.artona = '';
     data.students[code].artona = linkToken;
     save(); setLink('');
@@ -288,9 +310,9 @@ function scanned(code) {
     const id = Object.keys(data.students).find(k => data.students[k].artona === token);
     if (id) return handle(id);
     setLink(token);
-    return notice('New card: scan its barcode', 'scan');
+    return sound('scan');
   }
-  if (!data.students[code]) return notice('Not in student list');
+  if (!data.students[code]) return notice('Not recognized', 'ID ' + code.slice(0, 20) + ' is not on student list - see teacher');
   handle(code);
 }
 
@@ -300,7 +322,7 @@ function signIn(id) {
   sound('done');
   const row = logRow(id, 'IN', s.reason);
   s.out = 0; s.reason = ''; save(); render();
-  showUndo('Signed in', fullName(s), 'Welcome back', () => { Object.assign(s, was); unlog(row); });
+  showUndo('Scan recorded', fullName(s), 'Welcome back', () => { Object.assign(s, was); unlog(row); });
 }
 
 function showUndo(title, name, big, revert) {
@@ -331,7 +353,7 @@ function drawReasons() {
       save(); render();
       $('reason').hidden = true;
       sound('done');
-      showUndo('Signed out', fullName(s), r, () => { s.out = 0; s.reason = ''; unlog(row); });
+      showUndo('OUT recorded', fullName(s), r, () => { s.out = 0; s.reason = ''; unlog(row); });
     };
     return b;
   }));
@@ -455,7 +477,7 @@ $('file').onchange = async () => {
 
 function render() {
   const out = Object.entries(data.students).filter(([, s]) => s.out).sort((a, b) => a[1].out - b[1].out);
-  $('count').textContent = 'Out now (' + out.length + ')';
+  $('count').textContent = 'Students Checked Out' + (out.length ? ' (' + out.length + ')' : '');
   const total = Object.values(data.students).filter(s => !s.test).length;
   $('rosterinfo').textContent = total ? 'Students loaded: ' + total : 'No roster: test names only';
   $('list').replaceChildren(...out.map(([id, s]) => {
@@ -476,6 +498,11 @@ function render() {
     if (unlocked) card.append(back);
     return card;
   }));
+  if (!out.length) {
+    const none = document.createElement('p');
+    none.textContent = 'No students are currently checked out.';
+    $('list').append(none);
+  }
 }
 // Update the timers once a second, but not while a button is being pressed.
 setInterval(() => { if (!busy && !document.querySelector('button:active')) render(); }, 1000);
@@ -488,7 +515,7 @@ async function loop() {
       const hit = await engine.read(v);
       if (hit) scanned(hit.value);
     }
-  } catch (e) { $('status').textContent = 'Read error: ' + e.message; }
+  } catch (e) { guide('Read error', e.message, true); }
   setTimeout(loop, 100);
 }
 
@@ -501,28 +528,28 @@ $('go').onclick = async () => {
   $('go').disabled = true;
   try {
     if (!audio && window.AudioContext) audio = new AudioContext();
-    $('status').textContent = 'Starting...';
+    guide('Starting...', 'Please wait');
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } } });
     $('video').srcObject = stream;
     await $('video').play();
     engine = await makeEngine();
     const t = stream.getVideoTracks()[0];
     $('torch').hidden = !(t.getCapabilities && t.getCapabilities().torch);
-    $('status').textContent = 'Point camera at student ID';
+    ready();
     $('go').hidden = true;
     keepAwake();
     loop();
   } catch (e) {
-    $('status').textContent = 'Camera problem: ' + e.message;
     if (stream) stream.getTracks().forEach(t => t.stop());
     stream = null;
+    guide('Camera problem', e.message, true);
     $('go').disabled = false;
   }
 };
 $('torch').onclick = async () => {
   torchOn = !torchOn;
   try { await stream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: torchOn }] }); }
-  catch (e) { $('status').textContent = 'Light not available'; }
+  catch (e) { guide('Light not available', '', true); }
 };
 </script>
 </body>
