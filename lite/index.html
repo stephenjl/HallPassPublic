@@ -13,14 +13,14 @@ h1{margin:0;font-size:22px}
 h2{margin:0;font-size:18px;color:#17365D}
 small{color:#DCE7F4}
 main{box-sizing:border-box;width:100%;padding:12px 12px 32px;display:flex;flex-direction:column;gap:10px}
-#view{position:relative;background:#101828;border-radius:12px;overflow:hidden;height:calc(100vh - 300px);height:calc(100dvh - 300px);min-height:220px}
+#view{position:relative;background:#101828;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;height:calc(100vh - 300px);height:calc(100dvh - 300px);min-height:220px}
 .split #view{height:calc(50vh - 100px);height:calc(50dvh - 100px);min-height:150px}
 /* Teacher unlocked: the Buy Me a Coffee QR and link cover the camera view. */
 #support{position:absolute;inset:0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px}
 #support img{width:auto;height:auto;max-width:min(100%,240px);max-height:calc(100% - 44px);aspect-ratio:1;min-height:0}
 #support a{color:#2459D3;padding:8px}
-video{width:100%;height:100%;object-fit:cover}
-#status{position:absolute;left:0;right:0;bottom:0;padding:8px 10px;text-align:center;color:#fff;background:rgba(16,24,40,.78);line-height:1.3}
+video{width:100%;flex:1;min-height:0;object-fit:contain}
+#status{min-height:44px;display:flex;flex-direction:column;justify-content:center;padding:6px 10px;text-align:center;color:#fff;background:rgba(16,24,40,.78);line-height:1.3}
 #status strong{display:block;font-size:20px}#status.bad{background:#B42318}
 button{min-height:48px;border:1px solid #D7DEE8;border-radius:10px;background:#fff;color:#24364B;font:inherit;padding:0 14px}
 button.main{border:0;background:#2459D3;color:#fff;font-weight:700}
@@ -57,7 +57,6 @@ main{padding:20px;gap:16px}
 .cols.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
 .split #view{height:calc(100vh - 215px);height:calc(100dvh - 215px);min-height:220px}
 }
-.cols:not(.split) #count{display:none}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -65,7 +64,7 @@ main{padding:20px;gap:16px}
 
 <main>
   <div class="banner"><svg class='logo' viewBox='2 1 59 59' aria-hidden='true'><g transform='translate(0 0) scale(1)'><rect x='4' y='3' width='46' height='44' rx='9' fill='#fff'/><rect x='19' y='8' width='16' height='5' rx='2.5' fill='#17365d'/><circle cx='19' cy='25' r='6' fill='#17365d'/><path d='M9 41v-2a8 8 0 0 1 8-8h4a8 8 0 0 1 8 8v2z' fill='#17365d'/><path d='M32 23h14M32 30h14M32 37h8' stroke='#2459d3' stroke-width='4' stroke-linecap='round' fill='none'/><circle cx='46' cy='46' r='12' fill='#22c55e' stroke='#17365d' stroke-width='3.5'/><path d='M40.5 46.5l4 4 7.5-8' stroke='#fff' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round' fill='none'/></g></svg><div class="brand"><h1>Hall<span>Pass</span> Lite</h1><p>Student sign-out</p></div>
-<span class="ver">Lite v2026-12-24 r13</span>
+<span class="ver">Lite v2026-12-24 r16</span>
 <button id="teacher" aria-label="Unlock teacher options">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path id="shackle" d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
 </button></div>
@@ -277,11 +276,7 @@ function scanned(code) {
   if (url && !/[?&]id=/.test(code)) return notice('Not recognized', 'Not a student card');
   if (!hasRoster()) return notice('No student list', 'See teacher');
 
-  if (url) {
-    guide('Scan barcode', 'Use the barcode on the front of your ID');
-    guideTimer = setTimeout(ready, 6000);
-    return sound('scan');
-  }
+  if (url) return notice('Scan barcode', 'Use the barcode on the front of your ID');
   if (!data.students[code]) return notice('Not recognized', 'ID ' + code.slice(0, 20) + ' is not on student list - see teacher');
   handle(code);
 }
@@ -467,11 +462,7 @@ function render() {
     if (unlocked) card.append(back);
     return card;
   }));
-  if (!out.length) {
-    const none = document.createElement('p');
-    none.textContent = 'No students are currently checked out.';
-    $('list').append(none);
-  }
+  $('count').hidden = !out.length;
 }
 // Update the timers once a second, but not while a button is being pressed.
 setInterval(() => { if (!busy && !document.querySelector('button:active')) render(); }, 1000);
