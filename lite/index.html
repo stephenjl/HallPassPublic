@@ -13,7 +13,7 @@ h1{margin:0;font-size:22px}
 h2{margin:0;font-size:18px;color:#17365D}
 small{color:#DCE7F4}
 main{box-sizing:border-box;width:100%;padding:12px 12px 32px;display:flex;flex-direction:column;gap:10px}
-#view{position:relative;background:#17365D;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;--h:max(220px,calc(100dvh - 230px));height:var(--h)}
+#view{position:relative;background:#101828;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;--h:max(220px,calc(100dvh - 230px));height:var(--h)}
 .split #view{--h:max(150px,calc(50dvh - 100px))}
 /* Teacher unlocked: the Buy Me a Coffee QR and link cover the camera view. */
 #support{position:absolute;inset:0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px}
@@ -51,6 +51,11 @@ button.main{border:0;background:#2459D3;color:#fff;font-weight:700}
 #teacher{position:absolute;right:0;bottom:2px;width:44px;min-height:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;background:none;border:0;color:#fff}
 #menu{display:flex;flex-direction:column;gap:10px}
 .cols,.col{display:flex;flex-direction:column;gap:10px}
+/* Boxes styled like the cards on the HallPass Mini and Touch web pages. */
+.panel{background:#fff;padding:20px;border:1px solid #e5e9f0;border-radius:12px;box-shadow:0 1px 4px #0000000d}
+#outbox{display:flex;flex-direction:column;gap:12px}#list .card:last-child{margin-bottom:0!important}
+#view.menu{box-sizing:border-box;background:#fff;border:1px solid #e5e9f0;box-shadow:0 1px 4px #0000000d}
+@media (max-width:699px){.panel{padding:15px}}
 /* Wide screens: fill the window, camera on the left, list and teacher options on the right. */
 @media (min-width:700px){
 main{padding:20px;gap:16px}
@@ -59,6 +64,12 @@ main{padding:20px;gap:16px}
 .cols.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
 .split #view{--h:max(220px,calc(100dvh - 215px))}
 }
+/* Teacher view on wide screens: both sides start and end on the same lines. */
+@media (min-width:700px){
+.cols.unlocked{align-items:stretch}
+.cols.unlocked #view{height:auto;flex:1;min-height:320px}
+.cols.unlocked #menu{flex:1}
+}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -66,8 +77,8 @@ main{padding:20px;gap:16px}
 
 <main>
   <div class="banner"><svg class='logo' viewBox='2 1 59 59' aria-hidden='true'><g transform='translate(0 0) scale(1)'><rect x='4' y='3' width='46' height='44' rx='9' fill='#fff'/><rect x='19' y='8' width='16' height='5' rx='2.5' fill='#17365d'/><circle cx='19' cy='25' r='6' fill='#17365d'/><path d='M9 41v-2a8 8 0 0 1 8-8h4a8 8 0 0 1 8 8v2z' fill='#17365d'/><path d='M32 23h14M32 30h14M32 37h8' stroke='#2459d3' stroke-width='4' stroke-linecap='round' fill='none'/><circle cx='46' cy='46' r='12' fill='#22c55e' stroke='#17365d' stroke-width='3.5'/><path d='M40.5 46.5l4 4 7.5-8' stroke='#fff' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round' fill='none'/></g></svg><div class="brand"><h1>Hall<span>Pass</span> Lite</h1><p>Student sign-out</p></div>
-<span class="ver">Lite v2026-12-24 r17</span>
-<button id="teacher" aria-label="Unlock teacher options">
+<span class="ver">Lite v2026-12-24 r20</span>
+<button id="teacher" aria-label="Open settings">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path id="shackle" d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
 </button></div>
   <div class="cols" id="cols"><div class="col">
@@ -75,10 +86,10 @@ main{padding:20px;gap:16px}
   <button id="go" class="main">Start camera</button>
   <button id="torch" hidden>Light on / off</button>
   </div><div class="col">
-  <h2 id="count">Students Checked Out</h2>
-  <div id="list"></div>
-  <div id="menu" hidden>
-    <h2>Teacher options</h2><span id="rosterinfo"></span>
+  <div class="panel" id="outbox"><h2 id="count">Students Checked Out</h2>
+  <div id="list"></div></div>
+  <div id="menu" class="panel" hidden>
+    <h2>Settings</h2><span id="rosterinfo"></span>
     <label class="btn">Import roster (CSV)<input id="file" type="file" accept=".csv,text/csv" hidden></label>
     <button id="editreasons">Edit reasons</button>
     <button id="changepw">Change password</button>
@@ -369,7 +380,7 @@ function setUnlocked(on) {
   $('view').classList.toggle('menu', on);
   // Open padlock while unlocked, closed while locked.
   $('shackle').setAttribute('d', on ? 'M8 11V7a4 4 0 0 1 7.5-2' : 'M8 11V7a4 4 0 0 1 8 0v4');
-  $('teacher').setAttribute('aria-label', on ? 'Lock teacher options' : 'Unlock teacher options');
+  $('teacher').setAttribute('aria-label', on ? 'Lock settings' : 'Open settings');
   render();
 }
 function lockNow() { $('lock').hidden = true; setUnlocked(false); }
@@ -444,6 +455,7 @@ $('file').onchange = async () => {
 function render() {
   const out = Object.entries(data.students).filter(([, s]) => s.out).sort((a, b) => a[1].out - b[1].out);
   $('cols').classList.toggle('split', out.length > 0 || unlocked);
+  $('cols').classList.toggle('unlocked', unlocked);
   $('count').textContent = 'Students Checked Out' + (out.length ? ' (' + out.length + ')' : '');
   const total = Object.keys(data.students).length;
   $('rosterinfo').textContent = total ? 'Students loaded: ' + total : 'No roster: import your class list';
@@ -465,7 +477,7 @@ function render() {
     if (unlocked) card.append(back);
     return card;
   }));
-  $('count').hidden = !out.length;
+  $('outbox').hidden = !out.length;
 }
 // Update the timers once a second, but not while a button is being pressed.
 setInterval(() => { if (!busy && !document.querySelector('button:active')) render(); }, 1000);
